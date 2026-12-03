@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "dotmatrix-noche",
+  "name": "Dot Matrix Noche",
+  "variant": "Noche",
+  "description": "Matriz de puntos blancos sobre negro, con un punto rojo de acento.",
+  "pack": "dotmatrix",
+  "pack_name": "Dot Matrix",
+  "renderer": "dotmatrix",
+  "order": 1,
+  "colors": {
+    "bg": "#0B0B0B",
+    "fg": "#FFFFFF",
+    "accent": "#D71921",
+    "border": ""
+  },
+  "palette_roles": {
+    "bg": "bg",
+    "fg": "fg",
+    "accent": "accent"
+  },
+  "pack_default": true
+}

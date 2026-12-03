@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "retro95-clasico",
+  "name": "Retro 95 Botón",
+  "variant": "Botón",
+  "description": "El icono en pixel art dentro de un botón gris de Windows 95.",
+  "pack": "retro95",
+  "pack_name": "Retro 95",
+  "renderer": "retro95",
+  "order": 2,
+  "colors": {
+    "surface": "#C0C0C0",
+    "fg": "#000080",
+    "accent": ""
+  },
+  "palette_roles": {
+    "surface": "surface",
+    "fg": "fg"
+  },
+  "retro_tile": "button"
+}

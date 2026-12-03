@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "line-acento",
+  "name": "Línea Con acento",
+  "variant": "Con acento",
+  "description": "Contorno fino con un punto de color.",
+  "pack": "line",
+  "pack_name": "Línea",
+  "renderer": "line",
+  "order": 2,
+  "colors": {
+    "fg": "#F2F2F2",
+    "accent": "#4CC2FF"
+  },
+  "palette_roles": {
+    "fg": "fg",
+    "accent": "accent"
+  },
+  "mask_preference": "claro-neutro"
+}

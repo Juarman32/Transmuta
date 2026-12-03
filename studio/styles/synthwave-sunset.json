@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "synthwave-sunset",
+  "name": "Synthwave Atardecer",
+  "variant": "Atardecer",
+  "description": "Cielo morado, rejilla de neón y símbolo con degradado de atardecer.",
+  "pack": "synthwave",
+  "pack_name": "Synthwave",
+  "renderer": "synthwave",
+  "order": 1,
+  "colors": {
+    "bg": "#1A0B33",
+    "surface": "#3B0A55",
+    "fg": "#FFE36E",
+    "accent": "#FF2E97",
+    "accent2": "#00E5FF"
+  },
+  "palette_roles": {
+    "bg": "bg",
+    "surface": "surface",
+    "fg": "fg",
+    "accent": "accent",
+    "accent2": "accent2"
+  },
+  "pack_default": true
+}

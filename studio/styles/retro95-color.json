@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "retro95-color",
+  "name": "Retro 95 Color",
+  "variant": "Color",
+  "description": "Pixel art con los colores de cada app en paleta Windows 95, contorno negro, luz y sombra.",
+  "pack": "retro95",
+  "pack_name": "Retro 95",
+  "renderer": "retro95",
+  "order": 1,
+  "colors": {
+    "surface": "#C0C0C0",
+    "fg": "#FFFFFF",
+    "accent": ""
+  },
+  "palette_roles": {
+    "surface": "surface",
+    "fg": "fg"
+  },
+  "pack_default": true,
+  "retro_tile": "none"
+}

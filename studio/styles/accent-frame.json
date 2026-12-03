@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "accent-frame",
+  "name": "Accent Frame",
+  "description": "Fondo oscuro neutro con el color de acento de Windows en el marco (se actualiza si lo cambias).",
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "tile": {
+    "margin": 10,
+    "radius": 48,
+    "fill": "#101318",
+    "border": {
+      "color": "accent",
+      "width": 5,
+      "small_size_min_px": 1
+    }
+  },
+  "glyph": {
+    "color": "#FFFFFF",
+    "max_width": 142,
+    "max_height": 142,
+    "opacity": 1.0
+  },
+  "mask": {
+    "strategy": "auto",
+    "reference_size": 32
+  },
+  "pack": "mono",
+  "pack_name": "Mono",
+  "renderer": "mono",
+  "order": 3,
+  "palette_roles": {
+    "tile.fill": "bg",
+    "tile.border.color": "accent",
+    "glyph.color": "fg"
+  },
+  "variant": "Accent Frame"
+}

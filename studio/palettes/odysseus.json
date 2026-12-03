@@ -1,0 +1,370 @@
+{
+  "schema_version": 1,
+  "collection": "Odysseus",
+  "palettes": [
+    {
+      "id": "odysseus",
+      "name": "Odysseus",
+      "description": "El tema de Odysseus: cian sobre pizarra, coral y monoespaciada.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#282C34",
+          "surface": "#313A43",
+          "elevated": "#2D343D",
+          "fg": "#9CDEF2",
+          "muted": "#7FB2C3",
+          "accent": "#E1727B",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#F0EBE3",
+          "surface": "#E7E1D9",
+          "elevated": "#F9F7F4",
+          "fg": "#534B42",
+          "muted": "#706A62",
+          "accent": "#915D43",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-medianoche",
+      "name": "Medianoche",
+      "description": "Gris de GitHub de noche; papel crema de día.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#0D1117",
+          "surface": "#1C2027",
+          "elevated": "#151A20",
+          "fg": "#C9D1D9",
+          "muted": "#9AA1A9",
+          "accent": "#F85149",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#FAF8F5",
+          "surface": "#EFECEA",
+          "elevated": "#FDFCFB",
+          "fg": "#3B3836",
+          "muted": "#6B6866",
+          "accent": "#827231",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-ciberpunk",
+      "name": "Ciberpunk",
+      "description": "Cian neón y magenta sobre negro.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#0A0A0F",
+          "surface": "#0A1C22",
+          "elevated": "#0A141A",
+          "fg": "#0FF0FC",
+          "muted": "#0EB7C1",
+          "accent": "#E040FB",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#FAF2FD",
+          "surface": "#EBE8F3",
+          "elevated": "#FDFAFE",
+          "fg": "#044A4E",
+          "muted": "#42747A",
+          "accent": "#B233C7",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-retrowave",
+      "name": "Retrowave",
+      "description": "Azul noche ochentero y rosa de neón.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#1A1A2E",
+          "surface": "#2B2337",
+          "elevated": "#241F33",
+          "fg": "#F18899",
+          "muted": "#BB6D7E",
+          "accent": "#E94963",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#FAF2F5",
+          "surface": "#F2E6E9",
+          "elevated": "#FDFAFB",
+          "fg": "#782432",
+          "muted": "#995863",
+          "accent": "#C53A51",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-bosque",
+      "name": "Bosque",
+      "description": "Verdes de musgo y helecho.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#1B2A1B",
+          "surface": "#263826",
+          "elevated": "#213221",
+          "fg": "#A8D5A2",
+          "muted": "#85AA80",
+          "accent": "#7CB871",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#F5F8F6",
+          "surface": "#EAEEEB",
+          "elevated": "#FBFCFB",
+          "fg": "#394937",
+          "muted": "#687567",
+          "accent": "#537B4B",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-oceano",
+      "name": "Océano",
+      "description": "Azul abisal con estrellas.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#0B1A2C",
+          "surface": "#12293D",
+          "elevated": "#0F2235",
+          "fg": "#64D2FF",
+          "muted": "#4EA4CA",
+          "accent": "#4FACFE",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#F2F7FD",
+          "surface": "#E6EDF3",
+          "elevated": "#FAFCFE",
+          "fg": "#224857",
+          "muted": "#567481",
+          "accent": "#3573A9",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-ume",
+      "name": "Ume",
+      "description": "Ciruelo japonés: berenjena y flor rosa.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#2B1B2E",
+          "surface": "#3B283D",
+          "elevated": "#342336",
+          "fg": "#F5C2E7",
+          "muted": "#C398B9",
+          "accent": "#F5A0C0",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#FBF6FA",
+          "surface": "#F1EBEF",
+          "elevated": "#FDFBFD",
+          "fg": "#4E3E4A",
+          "muted": "#796C76",
+          "accent": "#966276",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-cobre",
+      "name": "Cobre",
+      "description": "Madera oscura y metal pulido.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#1C1410",
+          "surface": "#2C221B",
+          "elevated": "#251C16",
+          "fg": "#E8C39E",
+          "muted": "#B5977B",
+          "accent": "#D4764E",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#F9F4F4",
+          "surface": "#EFE9E8",
+          "elevated": "#FDFBFB",
+          "fg": "#4D4034",
+          "muted": "#786D64",
+          "accent": "#A45B3C",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-fosforo",
+      "name": "Fósforo",
+      "description": "Verde de terminal con un flujo de partículas.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#000000",
+          "surface": "#001405",
+          "elevated": "#000B03",
+          "fg": "#00FF41",
+          "muted": "#00BF31",
+          "accent": "#00FF41",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#EEFBF4",
+          "surface": "#E0F1E7",
+          "elevated": "#F8FDFB",
+          "fg": "#005115",
+          "muted": "#3C7C4D",
+          "accent": "#008522",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-organos",
+      "name": "Órganos",
+      "description": "Negro sangre y hueso, como un gabinete de anatomía.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#0A0406",
+          "surface": "#1C1616",
+          "elevated": "#140E0F",
+          "fg": "#EFE1C8",
+          "muted": "#B6AA98",
+          "accent": "#CE4753",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#F8F1F4",
+          "surface": "#EDE6E9",
+          "elevated": "#FCF9FB",
+          "fg": "#444039",
+          "muted": "#716C68",
+          "accent": "#B42D3A",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-lavanda",
+      "name": "Lavanda",
+      "description": "Lila claro y tinta violeta.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#17131E",
+          "surface": "#25212C",
+          "elevated": "#1F1B26",
+          "fg": "#CBC8D0",
+          "muted": "#9E9BA4",
+          "accent": "#9B6DCC",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#F3EEF8",
+          "surface": "#E8E3EE",
+          "elevated": "#FAF8FC",
+          "fg": "#3D3551",
+          "muted": "#6B637B",
+          "accent": "#825CAB",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-grafito",
+      "name": "Grafito",
+      "description": "Grises neutros de chat, sin color.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#212121",
+          "surface": "#313131",
+          "elevated": "#2A2A2A",
+          "fg": "#ECECEC",
+          "muted": "#B9B9B9",
+          "accent": "#949494",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#F6F6F8",
+          "surface": "#EBEBED",
+          "elevated": "#FBFBFC",
+          "fg": "#444444",
+          "muted": "#717171",
+          "accent": "#707070",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-arcilla",
+      "name": "Arcilla",
+      "description": "Gris cálido y terracota.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#262624",
+          "surface": "#373634",
+          "elevated": "#2F2F2D",
+          "fg": "#F5F4F0",
+          "muted": "#C1C1BD",
+          "accent": "#CE775A",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#F8F3F4",
+          "surface": "#EDE8E9",
+          "elevated": "#FCFAFB",
+          "fg": "#434342",
+          "muted": "#706F6F",
+          "accent": "#AE5538",
+          "accent2": "#1D4ED8"
+        }
+      }
+    },
+    {
+      "id": "odysseus-sakura",
+      "name": "Sakura",
+      "description": "Rosa pastel con chispas.",
+      "source": "Odysseus",
+      "modes": {
+        "dark": {
+          "bg": "#1E131B",
+          "surface": "#2F222A",
+          "elevated": "#281B24",
+          "fg": "#F2CFDC",
+          "muted": "#BDA0AC",
+          "accent": "#FF6B9D",
+          "accent2": "#60A5FA"
+        },
+        "light": {
+          "bg": "#FFF0F5",
+          "surface": "#F7E5EB",
+          "elevated": "#FFF9FB",
+          "fg": "#7F3A53",
+          "muted": "#926072",
+          "accent": "#B34B6E",
+          "accent2": "#1D4ED8"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "collection": "Omnia",
+  "palettes": [
+    {
+      "id": "omnia-something",
+      "name": "Something",
+      "description": "Monocromo, líneas de 1px y rojo de señal. El tema de la casa.",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#000000",
+          "surface": "#0B0B0B",
+          "elevated": "#0E0E0E",
+          "fg": "#EDEDED",
+          "muted": "#8C8C8C",
+          "accent": "#F10030",
+          "accent2": "#8C8C8C"
+        },
+        "light": {
+          "bg": "#F2F2F2",
+          "surface": "#E2E2E2",
+          "elevated": "#FFFFFF",
+          "fg": "#1C1C1C",
+          "muted": "#585A5A",
+          "accent": "#F10030",
+          "accent2": "#585A5A"
+        }
+      }
+    },
+    {
+      "id": "omnia",
+      "name": "Omnia",
+      "description": "Tinta profunda y aurora.",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#030304",
+          "surface": "#0E0F13",
+          "elevated": "#101115",
+          "fg": "#E9EBF2",
+          "muted": "#9AA0B0",
+          "accent": "#8B7CFF",
+          "accent2": "#38BDF8"
+        },
+        "light": {
+          "bg": "#F6F6F9",
+          "surface": "#E5E5ED",
+          "elevated": "#FFFFFF",
+          "fg": "#12131A",
+          "muted": "#4B4F60",
+          "accent": "#6D5DFC",
+          "accent2": "#0284C7"
+        }
+      }
+    },
+    {
+      "id": "omnia-glass",
+      "name": "Cristal",
+      "description": "Vidrio esmerilado sobre luz de colores.",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#070914",
+          "surface": "#181A24",
+          "elevated": "#12162C",
+          "fg": "#E9EBF2",
+          "muted": "#B3B8CC",
+          "accent": "#8EA2FF",
+          "accent2": "#38BDF8"
+        },
+        "light": {
+          "bg": "#EEF1FB",
+          "surface": "#F8F9FD",
+          "elevated": "#FCFCFE",
+          "fg": "#12131A",
+          "muted": "#4B4F60",
+          "accent": "#4F46E5",
+          "accent2": "#0284C7"
+        }
+      }
+    },
+    {
+      "id": "omnia-neo-brutal",
+      "name": "Neo-brutal",
+      "description": "Bordes gruesos y sombras duras.",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#151413",
+          "surface": "#2A2825",
+          "elevated": "#201F1D",
+          "fg": "#F3EFE4",
+          "muted": "#C9C3B4",
+          "accent": "#FF6A3D",
+          "accent2": "#6FA8FF"
+        },
+        "light": {
+          "bg": "#FFFBEA",
+          "surface": "#FFE680",
+          "elevated": "#FFFFFF",
+          "fg": "#141414",
+          "muted": "#3D3A33",
+          "accent": "#FF4F1F",
+          "accent2": "#0057FF"
+        }
+      }
+    },
+    {
+      "id": "omnia-terminal",
+      "name": "Terminal",
+      "description": "Fósforo verde y monoespaciada.",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#040704",
+          "surface": "#0D1A0F",
+          "elevated": "#0A140B",
+          "fg": "#B8F7C3",
+          "muted": "#78C788",
+          "accent": "#39FF88",
+          "accent2": "#5CE1FF"
+        },
+        "light": {
+          "bg": "#F2F6EC",
+          "surface": "#DBE6CF",
+          "elevated": "#F8FBF4",
+          "fg": "#0F2914",
+          "muted": "#2F5236",
+          "accent": "#0A7D36",
+          "accent2": "#00658A"
+        }
+      }
+    },
+    {
+      "id": "omnia-nordico",
+      "name": "Nórdico",
+      "description": "Azules árticos, calma total.",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#2A2F3A",
+          "surface": "#3B4252",
+          "elevated": "#353C4A",
+          "fg": "#ECEFF4",
+          "muted": "#C2CAD8",
+          "accent": "#88C0D0",
+          "accent2": "#81A1C1"
+        },
+        "light": {
+          "bg": "#ECEFF4",
+          "surface": "#D8DEE9",
+          "elevated": "#F8F9FB",
+          "fg": "#2E3440",
+          "muted": "#4C566A",
+          "accent": "#5E81AC",
+          "accent2": "#4A6F94"
+        }
+      }
+    },
+    {
+      "id": "omnia-papiro",
+      "name": "Papiro",
+      "description": "Pergamino, tinta y serifas latinas.",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#17120E",
+          "surface": "#2A2119",
+          "elevated": "#241C16",
+          "fg": "#F0E5CF",
+          "muted": "#C8B799",
+          "accent": "#E8875B",
+          "accent2": "#7FB6C9"
+        },
+        "light": {
+          "bg": "#F3EAD6",
+          "surface": "#E3D3B1",
+          "elevated": "#FAF4E5",
+          "fg": "#2B2118",
+          "muted": "#574634",
+          "accent": "#9A3412",
+          "accent2": "#1E5F7A"
+        }
+      }
+    },
+    {
+      "id": "omnia-acido",
+      "name": "Ácido",
+      "description": "Lima eléctrica y alto voltaje.",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#080808",
+          "surface": "#1A1A1A",
+          "elevated": "#141414",
+          "fg": "#F4F4F0",
+          "muted": "#B9B9B0",
+          "accent": "#C6FF00",
+          "accent2": "#FF2BD6"
+        },
+        "light": {
+          "bg": "#F4F4EE",
+          "surface": "#DEDED3",
+          "elevated": "#FFFFFF",
+          "fg": "#0B0B0B",
+          "muted": "#3B3B36",
+          "accent": "#D4009F",
+          "accent2": "#3B2BFF"
+        }
+      }
+    },
+    {
+      "id": "omnia-crepusculo",
+      "name": "Crepúsculo",
+      "description": "Atardecer synthwave.",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#110A1E",
+          "surface": "#221539",
+          "elevated": "#1C1131",
+          "fg": "#F7EDFF",
+          "muted": "#C9B6E6",
+          "accent": "#FF5FA8",
+          "accent2": "#4DE3FF"
+        },
+        "light": {
+          "bg": "#FFF5F0",
+          "surface": "#FFDCCF",
+          "elevated": "#FFFAF7",
+          "fg": "#2A1238",
+          "muted": "#5A3A6B",
+          "accent": "#D6306F",
+          "accent2": "#6A3DD6"
+        }
+      }
+    },
+    {
+      "id": "omnia-alto-contraste",
+      "name": "Alto contraste",
+      "description": "Máxima legibilidad (WCAG AAA).",
+      "source": "Omnia",
+      "modes": {
+        "dark": {
+          "bg": "#000000",
+          "surface": "#1C1C1C",
+          "elevated": "#0A0A0A",
+          "fg": "#FFFFFF",
+          "muted": "#E6E6E6",
+          "accent": "#FFD400",
+          "accent2": "#5CCFFF"
+        },
+        "light": {
+          "bg": "#FFFFFF",
+          "surface": "#EBEBEB",
+          "elevated": "#FFFFFF",
+          "fg": "#000000",
+          "muted": "#1F1F1F",
+          "accent": "#0033CC",
+          "accent2": "#004F7A"
+        }
+      }
+    }
+  ]
+}

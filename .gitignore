@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Builds
+build/
+dist/
+*.spec
+release/
+
+# Datos personales que la app genera junto al código al ejecutarla desde fuentes
+studio_data/
+studio/data/
+studio/originals/
+studio/icons/
+studio/cli-output.txt

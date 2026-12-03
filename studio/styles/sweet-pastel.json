@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "sweet-pastel",
+  "name": "Sweet Pastel",
+  "variant": "Pastel",
+  "description": "Caramelo pastel: círculo brillante y símbolo con sombra suave.",
+  "pack": "sweet",
+  "pack_name": "Sweet",
+  "renderer": "sweet",
+  "order": 1,
+  "colors": {
+    "accent": "#FFB3D9",
+    "accent2": "#B9A7FF",
+    "fg": "#5B3A8C"
+  },
+  "palette_roles": {
+    "accent": "accent",
+    "accent2": "accent2",
+    "fg": "auto"
+  },
+  "pack_default": true
+}

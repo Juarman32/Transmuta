@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "synthwave-miami",
+  "name": "Synthwave Miami",
+  "variant": "Miami",
+  "description": "Turquesa y rosa sobre noche azul.",
+  "pack": "synthwave",
+  "pack_name": "Synthwave",
+  "renderer": "synthwave",
+  "order": 2,
+  "colors": {
+    "bg": "#06142E",
+    "surface": "#14325C",
+    "fg": "#FFFFFF",
+    "accent": "#FF6AD5",
+    "accent2": "#2DE2E6"
+  },
+  "palette_roles": {
+    "bg": "bg",
+    "surface": "surface",
+    "fg": "fg",
+    "accent": "accent2",
+    "accent2": "accent"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "dotmatrix-dia",
+  "name": "Dot Matrix Día",
+  "variant": "Día",
+  "description": "Puntos negros sobre blanco, para barras claras.",
+  "pack": "dotmatrix",
+  "pack_name": "Dot Matrix",
+  "renderer": "dotmatrix",
+  "order": 2,
+  "colors": {
+    "bg": "#F2F2F2",
+    "fg": "#111111",
+    "accent": "#D71921",
+    "border": ""
+  },
+  "palette_roles": {
+    "bg": "fg",
+    "fg": "bg",
+    "accent": "accent"
+  }
+}

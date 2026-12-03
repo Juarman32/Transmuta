@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Transmuta, alchemy for your taskbar: an icon that changes shape like an inkblot" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<pattern id="reticula" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#ffffff" fill-opacity="0.07"/></pattern>
+<radialGradient id="halo" cx="0.2" cy="0.5" r="0.45"><stop offset="0" stop-color="#7C8CFF" stop-opacity="0.18"/><stop offset="1" stop-color="#7C8CFF" stop-opacity="0"/></radialGradient>
+<clipPath id="dentro"><rect x="138.0" y="98.0" width="224" height="224" rx="42"/></clipPath>
+<filter id="tinta" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="ruido"/>
+<feDisplacementMap in="SourceGraphic" in2="ruido" scale="0" xChannelSelector="R" yChannelSelector="G" result="movida"><animate attributeName="scale" dur="16.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.0893;0.128;0.1667;0.256;0.2946;0.3333;0.4226;0.4613;0.5;0.5893;0.628;0.6667;0.756;0.7946;0.8333;0.9226;0.9613;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0;0;26;0;0;26;0;0;26;0;0;26;0;0;26;0;0;26;0"/></feDisplacementMap>
+<feGaussianBlur in="movida" stdDeviation="0.6" result="borrosa"><animate attributeName="stdDeviation" dur="16.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.0893;0.128;0.1667;0.256;0.2946;0.3333;0.4226;0.4613;0.5;0.5893;0.628;0.6667;0.756;0.7946;0.8333;0.9226;0.9613;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0.6;0.6;9;0.6;0.6;9;0.6;0.6;9;0.6;0.6;9;0.6;0.6;9;0.6;0.6;9;0.6"/></feGaussianBlur>
+<feColorMatrix in="borrosa" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -13"/>
+</filter>
+<style>
+.punto{fill:#f2f2f2;animation:encender 6s ease-in-out infinite}
+.cursor{animation:parpadeo 1.1s steps(1) infinite}
+@keyframes encender{0%,100%{fill-opacity:.92}8%{fill-opacity:.25}16%{fill-opacity:.92}}
+@keyframes parpadeo{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.punto,.cursor{animation:none}}
+</style>
+</defs>
+<rect width="1280" height="420" rx="18" fill="#050506"/>
+<rect width="1280" height="420" rx="18" fill="url(#reticula)"/>
+<rect width="1280" height="420" rx="18" fill="url(#halo)"/>
+<rect x="0.5" y="0.5" width="1279" height="419" rx="17.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+<rect x="132.0" y="92.0" width="236" height="236" rx="48" fill="#000000" stroke="#f2f2f2" stroke-width="5"/>
+<g clip-path="url(#dentro)"><g filter="url(#tinta)" fill="#f2f2f2">
+<path d="M221.5 152Q237.3 152 246.3 170.3Q249.6 177.5 249.7 181.3H250Q252.7 168.7 259.8 160.4Q268.2 152 278.7 152Q295 152 304.8 169.4Q307.3 175.9 307.3 181.5Q307.3 201 291.1 218.6L250 268H249.5L205.8 214.4Q192.7 198.5 192.7 181.5Q192.7 165.1 208.2 155.5Q214.7 152 221.5 152Z" opacity="1"><animate attributeName="opacity" dur="16.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.0893;0.128;0.1667;0.256;0.2946;0.3333;0.4226;0.4613;0.5;0.5893;0.628;0.6667;0.756;0.7946;0.8333;0.9226;0.9613;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="1;1;0.5;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0.5;1"/></path>
+<path d="M239.7 188.1Q234.9 190.3 230.9 194Q226.9 198.2 224.9 202.9Q222.9 207.7 222.9 213.4Q222.9 218.8 224.9 223.6Q226.9 228.3 230.9 232.5Q234.9 236.2 239.7 238.4Q244.4 240.4 250 240.4Q255.6 240.4 260.3 238.4Q265.1 236.2 269.1 232.5Q273.1 228.3 275.1 223.6Q277.1 218.8 277.1 213.4Q277.1 207.7 275.1 202.9Q273.1 198.2 269.1 194Q265.1 190.3 260.3 188.1Q255.6 186.1 250 186.1Q244.4 186.1 239.7 188.1ZM269.6 186.6Q274.4 182.5 277.3 181.3Q281.6 179.5 285.7 179.5Q289.9 179.5 294.2 181.3Q297.9 182.8 301.4 186.2Q304.6 189.2 306.3 193.2Q308 197.2 308 202Q308 206.5 306.4 210.3Q304.9 214.1 301.4 217.7Q298.5 220.7 294.2 222.6Q290.6 224.2 287 224.2Q283.5 224.2 281.4 223.8Q285.1 225.6 287.7 228.3Q291.2 231.8 292.7 235.7Q294.3 239.5 294.3 244.1Q294.3 248.8 292.6 252.8Q290.9 256.8 287.7 259.8Q284.2 263.2 280.5 264.7Q276.6 266.3 271.9 266.3Q267.2 266.3 263.6 264.7Q259.2 262.8 256.4 259.8Q252.6 256 251.5 253Q250.4 250 250 247.1Q249.6 250 248.2 253.4Q246.7 256.8 243.6 259.8Q240.1 263.2 236.4 264.7Q232.5 266.3 227.8 266.3Q223.1 266.3 219.4 264.7Q215.1 262.8 212.2 259.8Q208.7 256.3 207.2 252.4Q205.6 248.6 205.6 244.1Q205.6 239.3 207.4 235.1Q209.2 231 212.2 228.3Q215.2 225.6 218 224Q216.2 224.3 212.8 224.3Q209.4 224.3 205.8 222.7Q201.3 220.6 198.6 217.8Q195.1 214.2 193.6 210.4Q192 206.5 192 202.1Q192 197.2 193.7 193.3Q195.4 189.3 198.6 186.2Q202.1 182.9 205.8 181.3Q209.7 179.7 214.3 179.7Q219.1 179.7 222.7 181.3Q227.3 183.3 230.5 186.7Q229.8 185.6 228.8 183.1Q227.7 180.5 227.7 176Q227.7 171.2 229.5 167.2Q231.2 163.2 234.3 160.2Q237.8 156.8 241.5 155.3Q245.4 153.7 250 153.7Q254.8 153.7 258.5 155.3Q262.8 157.2 265.7 160.2Q269.2 163.7 270.7 167.6Q272.3 171.4 272.3 176Q272.3 180.7 271.2 183.2Q270.2 185.6 269.6 186.6Z" opacity="0"><animate attributeName="opacity" dur="16.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.0893;0.128;0.1667;0.256;0.2946;0.3333;0.4226;0.4613;0.5;0.5893;0.628;0.6667;0.756;0.7946;0.8333;0.9226;0.9613;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0;0;0.5;1;1;0.5;0;0;0;0;0;0;0;0;0;0;0;0;0"/></path>
+<path d="M256.6 152.4 258.6 166.6Q263.7 167.6 268.6 169.9L278.2 159.8Q284 163.3 288.8 168.1L282.4 180Q286 183.8 288.5 188.4L301.1 186Q303.9 192.4 305.1 199.5L293.9 204.7Q294.2 207.4 294.2 210Q294.2 212.6 293.9 215.2L305.1 220.5Q303.9 227.5 301.1 233.9L288.5 231.5Q286 236.1 282.4 240L288.8 251.8Q284 256.7 278.2 260.2L268.6 250.1Q263.7 252.3 258.6 253.4L256.6 267.5Q253.4 268 250 268Q246.6 268 243.4 267.5L241.4 253.4Q236.3 252.3 231.4 250.1L221.8 260.2Q216 256.7 211.2 251.8L217.6 240Q214 236.2 211.5 231.5L198.9 233.9Q196.1 227.5 194.9 220.5L206.1 215.2Q205.8 212.6 205.8 210Q205.8 207.4 206.1 204.7L194.9 199.5Q196.1 192.4 198.9 186L211.5 188.4Q214 183.8 217.6 180L211.2 168.1Q216 163.3 221.8 159.8L231.4 169.8Q236.3 167.6 241.4 166.6L243.4 152.4Q246.6 152 250 152Q253.4 152 256.6 152.4ZM273.7 186.3Q263.9 176.4 250 176.4Q236.1 176.4 226.3 186.3Q216.5 196.2 216.5 210Q216.5 223.8 226.3 233.6Q236.1 243.5 250 243.5Q263.9 243.5 273.7 233.6Q283.5 223.8 283.5 210Q283.5 196.2 273.7 186.3ZM258.3 201.6Q261.8 205.1 261.8 210Q261.8 214.8 258.3 218.3Q254.9 221.8 250 221.8Q245.1 221.8 241.7 218.3Q238.2 214.8 238.2 210Q238.2 205.1 241.7 201.6Q245.1 198.2 250 198.2Q254.9 198.2 258.3 201.6Z" opacity="0"><animate attributeName="opacity" dur="16.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.0893;0.128;0.1667;0.256;0.2946;0.3333;0.4226;0.4613;0.5;0.5893;0.628;0.6667;0.756;0.7946;0.8333;0.9226;0.9613;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0;0;0;0;0;0.5;1;1;0.5;0;0;0;0;0;0;0;0;0;0"/></path>
+<path d="M240.1 170.8Q242.9 169 242.9 166Q242.9 164 241.8 161.8Q240.6 159.6 240.6 157.9Q240.6 154.3 245.1 152Q251.7 158.3 252.3 161.7Q252.9 165.2 252.9 166.2Q252.9 169.8 250.2 170.8H250.5Q250.5 170.8 250.4 170.8Q291.9 197.2 295.4 268H220.2Q219.2 263.7 219.2 259.2Q219.2 246.8 234.9 235.8Q250.6 224.8 250.6 216Q250.6 215.4 250.5 214.9Q245.4 227.8 236.4 227.8Q236.4 227.8 235.6 227.8Q228.6 239.2 220.6 239.2Q220.3 239.2 220.1 239.2L223.8 231.1L215.5 237.3Q206.7 235.1 204.6 228.7Q211.4 210.9 211.4 196.2Q211.4 194.1 211.2 192.1Q215 183.6 222.6 175.6Q222.9 174.8 222.9 174.1Q222.9 171.9 221.1 170.9Q219.4 169.9 219.4 167.2Q219.4 164.3 220.9 159.2Q229 161.3 233.3 170.8ZM220.1 190.5V191.8Q220.5 194.1 221.1 194.1H222.7Q228.1 194.1 228.1 190.3Q228.1 187.7 231.4 183.9H230.9Q223.5 183.9 220.6 188.9ZM211.7 225.4V227.3Q211.7 229.5 213.9 229.5H214.6Q220.2 228.4 220.2 224.3L219.7 221.6Q214.9 221.6 211.7 225.4ZM250.3 177 254.3 183.9Q283.4 204.7 283.9 264H289.9Q286.4 198.1 250.3 177Z" opacity="0"><animate attributeName="opacity" dur="16.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.0893;0.128;0.1667;0.256;0.2946;0.3333;0.4226;0.4613;0.5;0.5893;0.628;0.6667;0.756;0.7946;0.8333;0.9226;0.9613;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0;0;0;0;0;0;0;0;0.5;1;1;0.5;0;0;0;0;0;0;0"/></path>
+<path d="M194.2 211.6Q194.2 211.6 194.2 208.4Q194.2 208.4 197 208Q197 208 192 191Q192 191 199.8 191Q199.8 191 211.3 206.7Q222.7 205.7 245.1 204.9Q241 183.3 227.6 154.9Q227.6 154.9 237.2 154.9Q237.2 154.9 246.2 166.7Q246.2 166.7 257.8 166.7Q257.8 166.7 257.8 173Q257.8 173 251.1 173Q251.1 173 258.9 183.1Q258.9 183.1 271 183.1Q271 183.1 271 189.4Q271 189.4 263.7 189.4Q263.7 189.4 275.6 204.9Q275.6 204.9 296.3 204.9Q301.7 204.9 305.5 206.9Q308 208.3 308 210Q308 211.7 305.5 213.1Q301.7 215.1 296.3 215.1Q296.3 215.1 275.6 215.1Q275.6 215.1 263.7 230.6Q263.7 230.6 271 230.6Q271 230.6 271 236.9Q271 236.9 258.9 236.9Q258.9 236.9 251.1 247Q251.1 247 257.8 247Q257.8 247 257.8 253.3Q257.8 253.3 246.2 253.3Q246.2 253.3 237.2 265.1Q237.2 265.1 227.6 265.1Q241 237.5 245.1 215.1Q222.7 214.2 211.3 213.3Q211.3 213.3 199.8 229Q199.8 229 192 229Q192 229 197 212Q197 212 194.2 211.6Z" opacity="0"><animate attributeName="opacity" dur="16.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.0893;0.128;0.1667;0.256;0.2946;0.3333;0.4226;0.4613;0.5;0.5893;0.628;0.6667;0.756;0.7946;0.8333;0.9226;0.9613;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0;0;0;0;0;0;0;0;0;0;0;0.5;1;1;0.5;0;0;0;0"/></path>
+<path d="M249.2 157.1H253.3L253.8 157.5V166.4H253.9Q285.1 166.4 305 200.8Q308 206.9 308 207.8V208.4H307.9Q306.3 207.3 305 204.1Q302.5 202.4 298.4 202.4H295.3Q284.7 202.4 276.7 209.5V213.2Q276.7 214.2 276.2 214.4L273.8 209.7Q263.1 205.4 253.5 205.4V253.9Q253.5 261.1 246 262.8L243.8 262.9Q237.4 262.9 234.8 256.1L234.6 254.1V252.3L235 251.9H238.1L238.4 252.3V253.1Q239.2 260.3 243.6 260.3H244.3Q248.2 260.3 249.6 256.3L250.1 253.3V205.4Q235.1 205.4 229 209.7Q227.8 213.7 226.8 213.7L226.3 213.3V212.4L226.8 208.8H226.5Q221.8 204.3 207.8 202.4H203.1Q196 202.4 193.6 206.7L192.2 208H192V207.8Q196.1 197.6 209.7 182.2Q226.7 166.4 248.8 166.4V157.5Z" opacity="0"><animate attributeName="opacity" dur="16.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.0893;0.128;0.1667;0.256;0.2946;0.3333;0.4226;0.4613;0.5;0.5893;0.628;0.6667;0.756;0.7946;0.8333;0.9226;0.9613;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0.5;1;1;0.5;0"/></path>
+</g></g>
+<circle class="punto" style="animation-delay:0.00s" cx="440" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.06s" cx="454" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.12s" cx="468" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.18s" cx="482" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.24s" cx="496" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.12s" cx="468" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:0.12s" cx="468" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:0.12s" cx="468" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.12s" cx="468" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:0.12s" cx="468" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:0.12s" cx="468" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:0.36s" cx="524" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.42s" cx="538" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.48s" cx="552" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.54s" cx="566" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.36s" cx="524" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:0.60s" cx="580" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:0.36s" cx="524" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:0.60s" cx="580" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:0.36s" cx="524" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.42s" cx="538" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.48s" cx="552" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.54s" cx="566" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.36s" cx="524" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:0.48s" cx="552" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:0.36s" cx="524" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:0.54s" cx="566" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:0.36s" cx="524" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:0.60s" cx="580" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:0.78s" cx="622" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.84s" cx="636" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.90s" cx="650" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:0.72s" cx="608" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:0.96s" cx="664" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:0.72s" cx="608" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:0.96s" cx="664" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:0.72s" cx="608" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.78s" cx="622" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.84s" cx="636" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.90s" cx="650" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.96s" cx="664" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:0.72s" cx="608" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:0.96s" cx="664" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:0.72s" cx="608" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:0.96s" cx="664" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:0.72s" cx="608" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:0.96s" cx="664" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:1.08s" cx="692" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:1.32s" cx="748" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:1.08s" cx="692" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:1.14s" cx="706" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:1.32s" cx="748" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:1.08s" cx="692" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:1.20s" cx="720" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:1.32s" cx="748" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:1.08s" cx="692" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:1.26s" cx="734" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:1.32s" cx="748" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:1.08s" cx="692" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:1.32s" cx="748" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:1.08s" cx="692" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:1.32s" cx="748" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:1.08s" cx="692" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:1.32s" cx="748" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:1.50s" cx="790" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:1.56s" cx="804" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:1.62s" cx="818" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:1.68s" cx="832" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:1.44s" cx="776" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:1.44s" cx="776" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:1.50s" cx="790" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:1.56s" cx="804" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:1.62s" cx="818" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:1.68s" cx="832" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:1.68s" cx="832" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:1.44s" cx="776" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:1.50s" cx="790" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:1.56s" cx="804" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:1.62s" cx="818" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:1.80s" cx="860" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:2.04s" cx="916" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:1.80s" cx="860" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:1.86s" cx="874" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:1.98s" cx="902" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:2.04s" cx="916" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:1.80s" cx="860" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:1.92s" cx="888" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:2.04s" cx="916" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:1.80s" cx="860" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:1.92s" cx="888" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:2.04s" cx="916" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:1.80s" cx="860" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:2.04s" cx="916" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:1.80s" cx="860" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:2.04s" cx="916" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:1.80s" cx="860" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:2.04s" cx="916" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:2.16s" cx="944" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:2.40s" cx="1000" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:2.16s" cx="944" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:2.40s" cx="1000" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:2.16s" cx="944" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:2.40s" cx="1000" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:2.16s" cx="944" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:2.40s" cx="1000" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:2.16s" cx="944" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:2.40s" cx="1000" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:2.16s" cx="944" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:2.40s" cx="1000" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:2.22s" cx="958" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:2.28s" cx="972" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:2.34s" cx="986" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:2.52s" cx="1028" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:2.58s" cx="1042" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:2.64s" cx="1056" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:2.70s" cx="1070" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:2.76s" cx="1084" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:2.64s" cx="1056" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:2.64s" cx="1056" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:2.64s" cx="1056" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:2.64s" cx="1056" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:2.64s" cx="1056" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:2.64s" cx="1056" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:2.94s" cx="1126" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:3.00s" cx="1140" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:3.06s" cx="1154" cy="92" r="4.8"/>
+<circle class="punto" style="animation-delay:2.88s" cx="1112" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:3.12s" cx="1168" cy="106" r="4.8"/>
+<circle class="punto" style="animation-delay:2.88s" cx="1112" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:3.12s" cx="1168" cy="120" r="4.8"/>
+<circle class="punto" style="animation-delay:2.88s" cx="1112" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:2.94s" cx="1126" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:3.00s" cx="1140" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:3.06s" cx="1154" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:3.12s" cx="1168" cy="134" r="4.8"/>
+<circle class="punto" style="animation-delay:2.88s" cx="1112" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:3.12s" cx="1168" cy="148" r="4.8"/>
+<circle class="punto" style="animation-delay:2.88s" cx="1112" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:3.12s" cx="1168" cy="162" r="4.8"/>
+<circle class="punto" style="animation-delay:2.88s" cx="1112" cy="176" r="4.8"/>
+<circle class="punto" style="animation-delay:3.12s" cx="1168" cy="176" r="4.8"/>
+<circle cx="445" cy="243" r="5" fill="#7C8CFF"/>
+<text x="460" y="249" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17" letter-spacing="4" fill="#bdbdbd">ALCHEMY FOR YOUR TASKBAR</text>
+<text x="440" y="293" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="27" fill="#f2f2f2">All your icons, in one style.</text>
+<text x="440" y="329" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" fill="#8a8a8a">$ Transmuta.exe  →  8 packs · 24 themes<tspan class="cursor" fill="#7C8CFF"> ▍</tspan></text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozYTYzNTJmMy00MzVmLTQyMDctYjkxNy1kM2JiMWI2OTFmNWQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaBgRkf2jc2WcWJ1GZPxSi2oAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkZTgyMjdjOS05YmZiLTQzNjItOThmMi1mNzhmYmQxZDIyYTFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoGJBK/tDx+JZcxtUm/7F69wAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg2h2yEPCiF54eyM822YiCOjRYPpDdSHeTyLjEHUQURGekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHuPJiesoM8ahlcy0fOu2m0AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIFKPs4SsWsUD8fgqihIUMkH/3pzAuGJCT2anrYKsaTW3ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GV3yZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjNhNjM1MmYzLTQzNWYtNDIwNy1iOTE3LWQzYmIxYjY5MWY1ZC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjRkNWM5Zjc4LTVlYmItNGIxZi1hNTEyLTJjYWM3ZTVkMGMxYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDaHbIQ8KIXnh7IzzbZiII6NFg+kN1Id5PIuMQdRBREZ6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggr5GUs/tsFhKhJ8gaxwvD/xJ/mPlXnrwlU16Fo25wGrmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggz8lxXo14D0kQjvv0OgHbBD4fZ11/5sB39TC5nxN7tu10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIjaFmReASjXPYlbXDGIrfcte5gWHBhO+serdTu72dEcwv7Oo4qsiyxse2CJiZdtZEy5boOT+S2hBIZqOgh82bQ=</c2pa:manifest></metadata></svg>

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "tela-color",
+  "name": "Tela",
+  "variant": "Color de la app",
+  "description": "Superelipse plana con el color de cada app y sombra larga.",
+  "pack": "tela",
+  "pack_name": "Tela",
+  "renderer": "tela",
+  "order": 1,
+  "colors": {
+    "accent": "#5B6CFF",
+    "accent2": "#3949D6",
+    "fg": "#FFFFFF"
+  },
+  "palette_roles": {
+    "accent": "accent",
+    "accent2": "accent2",
+    "fg": "auto"
+  },
+  "pack_default": true
+}

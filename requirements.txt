@@ -1,0 +1,9 @@
+# Para ejecutar Transmuta desde el código
+pillow>=10
+numpy>=1.26
+
+# Para compilar el instalador, el portable y el .exe único (studio/build_release.py)
+pyinstaller>=6
+
+# Solo para regenerar las imágenes del README (tools/banner.py y tools/showcase.py)
+fonttools>=4

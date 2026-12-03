@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "metro-app",
+  "name": "Metro",
+  "variant": "Color de la app",
+  "description": "Mosaico plano de Windows 8/10 con el color de cada app.",
+  "pack": "metro",
+  "pack_name": "Metro",
+  "renderer": "metro",
+  "order": 1,
+  "colors": {
+    "accent": "#0078D7",
+    "fg": "#FFFFFF"
+  },
+  "palette_roles": {
+    "accent": "accent",
+    "fg": "auto"
+  },
+  "pack_default": true
+}

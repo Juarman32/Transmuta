@@ -1,0 +1,256 @@
+"""Build de publicación de Transmuta: limpio (sin datos de ningún usuario) y autocontenido.
+
+Genera en la carpeta de salida (por defecto D:\\Transmuta):
+    Transmuta-<v>-Setup.exe      instalador por usuario (sin administrador), con desinstalador
+    Transmuta-<v>-Portable.zip   carpeta portable comprimida
+    Portable\\Transmuta\\         la misma carpeta portable, lista para usar
+    Transmuta-<v>.exe            ejecutable único (onefile)
+    LEEME.txt, SHA256SUMS.txt
+    GitHub\\Transmuta\\           el código listo para publicar (README en español, inglés y chino)
+
+Uso:  python build_release.py [carpeta_salida]
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import zipfile
+
+STUDIO = Path(__file__).resolve().parent
+WORK = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Transmuta-build" / "release"
+VERSION = re.search(r'^VERSION = "([^"]+)"', (STUDIO / "app.py").read_text(encoding="utf-8"), re.M).group(1)
+ICON = STUDIO / "assets" / "studio.ico"
+DATA_DIRS = ("styles", "scripts", "assets", "palettes")  # nunca data/, originals/ ni icons/ (catálogo personal)
+
+
+def run(command: list) -> None:
+    print(">>", " ".join(str(part) for part in command[:6]), "...", flush=True)
+    result = subprocess.run([str(part) for part in command])
+    if result.returncode != 0:
+        raise SystemExit(f"FALLO: {command[:6]}")
+
+
+def pe_subsystem(path: Path) -> int:
+    data = path.read_bytes()[:4096]
+    offset = struct.unpack_from("<I", data, 0x3C)[0]
+    return struct.unpack_from("<H", data, offset + 24 + 68)[0]
+
+
+def pyinstaller(name: str, script: Path, mode: str, dist: Path, extra: list | None = None, data_dirs=DATA_DIRS) -> None:
+    command = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", f"--{mode}",
+               "--name", name, "--icon", ICON, "--paths", STUDIO,
+               "--exclude-module", "scipy", "--exclude-module", "matplotlib",
+               "--distpath", dist, "--workpath", WORK / f"build-{name}-{mode}", "--specpath", WORK / "spec"]
+    for folder in data_dirs:
+        command += ["--add-data", f"{STUDIO / folder};{folder}"]
+    command += (extra or []) + [script]
+    run(command)
+
+
+def zip_folder(folder: Path, archive: Path, root_name: str) -> None:
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    if archive.exists():
+        archive.unlink()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as handle:
+        for path in sorted(folder.rglob("*")):
+            if path.is_file():
+                handle.write(path, Path(root_name) / path.relative_to(folder))
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+LEEME = """TRANSMUTA {version}
+==================
+Español · English (abajo / below) · 简体中文（见下方）
+
+Transmuta convierte los iconos anclados en la barra de tareas de Windows en un
+pack coherente: Mono, Retro 95, Synthwave, Dot Matrix, Tela, Línea, Sweet y
+Metro, recoloreables con los temas de Omnia y Odysseus. En español, inglés y
+chino (Opciones > Idioma; por defecto, el de Windows).
+
+Windows 10/11 de 64 bits. No necesita Python ni nada instalado.
+
+ELIGE UNA FORMA DE USARLO
+-------------------------
+1. Transmuta-{version}-Setup.exe  (recomendado)
+   Instala para tu usuario, sin permisos de administrador, en
+   %LOCALAPPDATA%\\Programs\\Transmuta. Crea acceso en el menú Inicio (y en el
+   escritorio si quieres), puede iniciar el watcher con Windows y aparece en
+   Configuración > Aplicaciones para desinstalarlo. Tus ajustes van a
+   %LOCALAPPDATA%\\Transmuta.
+
+2. Portable  (Transmuta-{version}-Portable.zip o la carpeta Portable\\Transmuta)
+   Descomprime donde quieras (también un USB) y abre Transmuta.exe. Todo, incluidos
+   tus ajustes, se guarda en la carpeta data\\ junto al programa. Para quitarlo
+   basta con borrar la carpeta (antes, en la app, "Restaurar icono original" si
+   quieres recuperar los iconos de tus anclajes).
+
+3. Transmuta-{version}.exe  (ejecutable único)
+   Un solo archivo, sin instalar. Tarda un poco más en abrir porque se
+   descomprime al arrancar. Guarda los ajustes en %LOCALAPPDATA%\\Transmuta.
+
+PRIMERA VEZ
+-----------
+Al abrirse por primera vez busca las aplicaciones instaladas en tu equipo (puede
+tardar un minuto). Después elige un pack, una variante y, si quieres, un tema, y
+pulsa "Aplicar a la barra" o "Usar … en todos". Antes de cambiar un acceso
+siempre se guarda una copia para poder restaurarlo. El idioma, el inicio con
+Windows, la bandeja y los avisos están en el engranaje "Opciones" (Ctrl+,).
+
+AVISO DE WINDOWS
+----------------
+Los ejecutables no están firmados digitalmente, así que SmartScreen puede
+mostrar "Windows protegió su PC". Pulsa "Más información" > "Ejecutar de todas
+formas". Puedes comprobar los archivos con SHA256SUMS.txt.
+
+
+ENGLISH
+=======
+Transmuta turns the apps pinned to your Windows taskbar into one consistent
+icon pack. 64-bit Windows 10/11; nothing else to install.
+
+- Transmuta-{version}-Setup.exe (recommended): installs for your user only, no
+  administrator rights, in %LOCALAPPDATA%\\Programs\\Transmuta. Uninstall from
+  Settings > Apps. Your settings are kept in %LOCALAPPDATA%\\Transmuta.
+- Portable (zip or the Portable\\Transmuta folder): unzip anywhere and open
+  Transmuta.exe. Everything is kept in data\\ next to it; delete the folder to
+  remove it ("Restore original icon" first if you want your icons back).
+- Transmuta-{version}.exe: a single file, nothing to install.
+
+On first run it scans your installed apps (about a minute). Language, start
+with Windows, tray icon and notifications are under the "Options" gear (Ctrl+,).
+The executables aren't signed: if SmartScreen appears, click "More info" >
+"Run anyway". Check the files against SHA256SUMS.txt.
+
+
+简体中文
+========
+Transmuta 可以把固定在 Windows 任务栏上的应用图标统一成一套风格一致的图标包。
+适用于 64 位 Windows 10/11，无需安装其他任何东西。
+
+- Transmuta-{version}-Setup.exe（推荐）：仅为当前用户安装到
+  %LOCALAPPDATA%\\Programs\\Transmuta，无需管理员权限，可在“设置 > 应用”中卸载。
+  设置保存在 %LOCALAPPDATA%\\Transmuta。
+- 便携版（zip 或 Portable\\Transmuta 文件夹）：解压到任意位置后打开 Transmuta.exe。
+  所有数据都保存在旁边的 data\\ 中；删除文件夹即可移除（如需恢复图标，请先使用“恢复原始图标”）。
+- Transmuta-{version}.exe：单个文件，无需安装。
+
+首次运行时会扫描已安装的应用（约一分钟）。语言、随 Windows 启动、托盘图标和通知
+都在“选项”齿轮中（Ctrl+,）。可执行文件没有数字签名：如果出现 SmartScreen，
+请点击“更多信息”>“仍要运行”。可用 SHA256SUMS.txt 校验文件。
+
+
+Autor / Author / 作者: Juarman · con / with / 协作：Claude (Anthropic)
+"""
+
+
+SOURCE_FILES = ("styles/*.json", "palettes/*.json", "scripts/*.ps1", "assets/*")
+SOURCE_SKIP = {"build.py"}  # build de desarrollo con rutas de este equipo
+
+
+def export_source(target: Path) -> None:
+    """Carpeta lista para subir a GitHub: README en tres idiomas, código y recursos, sin datos personales."""
+    repo = STUDIO.parent / "repo"
+    if not (repo / "README.md").is_file():
+        print("AVISO: no hay carpeta repo con el README; no se exporta el código", flush=True)
+        return
+    if target.exists():
+        if not (target / "README.md").is_file() or not (target / "studio" / "app.py").is_file():
+            raise SystemExit(f"{target} existe y no es una exportación de Transmuta: no se toca")
+        shutil.rmtree(target)
+    shutil.copytree(repo, target, ignore=shutil.ignore_patterns("__pycache__"))
+    studio = target / "studio"
+    studio.mkdir(parents=True, exist_ok=True)
+    for path in sorted(STUDIO.glob("*.py")):
+        if path.name not in SOURCE_SKIP:
+            shutil.copy2(path, studio / path.name)
+    for pattern in SOURCE_FILES:
+        for path in sorted(STUDIO.glob(pattern)):
+            destination = studio / path.relative_to(STUDIO)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, destination)
+    personal = [p for p in target.rglob("*") if p.name in ("inventory.json", "config.json", "INFORME.json")
+                or p.parent.name in ("originals", "icons", "data")]
+    if personal:
+        raise SystemExit(f"La exportación del código contiene datos personales: {personal[:5]}")
+    files = sum(1 for p in target.rglob("*") if p.is_file())
+    print(f"OK {target}  ({files} archivos, listo para GitHub)", flush=True)
+
+
+def main() -> None:
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(r"D:\Transmuta")
+    print(f"Transmuta {VERSION} -> {out}", flush=True)
+    shutil.rmtree(WORK, ignore_errors=True)
+    WORK.mkdir(parents=True, exist_ok=True)
+
+    # 1. Carpeta (base del portable y del instalador)
+    pyinstaller("Transmuta", STUDIO / "app.py", "onedir", WORK / "onedir")
+    onedir = WORK / "onedir" / "Transmuta"
+    leaks = [p for p in onedir.rglob("*") if p.name in ("inventory.json", "INFORME.json", "config.json")
+             or p.parent.name in ("originals", "icons")]
+    if leaks:
+        raise SystemExit(f"El build contiene datos personales: {leaks[:5]}")
+    # 2. Ejecutable único
+    pyinstaller("Transmuta", STUDIO / "app.py", "onefile", WORK / "onefile")
+    # 3. Instalador con la carpeta dentro
+    payload = WORK / "payload.zip"
+    zip_folder(onedir, payload, "Transmuta")
+    info = WORK / "payload_info.json"
+    info.write_text(json.dumps({"version": VERSION}), encoding="utf-8")
+    pyinstaller("Transmuta-Setup", STUDIO / "installer.py", "onefile", WORK / "setup",
+                extra=["--add-data", f"{payload};.", "--add-data", f"{info};.",
+                       "--exclude-module", "PIL", "--exclude-module", "numpy"],
+                data_dirs=("assets",))
+
+    # 4. Montaje de la carpeta de publicación
+    out.mkdir(parents=True, exist_ok=True)
+    setup_exe = out / f"Transmuta-{VERSION}-Setup.exe"
+    single_exe = out / f"Transmuta-{VERSION}.exe"
+    portable_zip = out / f"Transmuta-{VERSION}-Portable.zip"
+    portable_dir = out / "Portable" / "Transmuta"
+    shutil.copy2(WORK / "setup" / "Transmuta-Setup.exe", setup_exe)
+    shutil.copy2(WORK / "onefile" / "Transmuta.exe", single_exe)
+    if portable_dir.exists():
+        if not (portable_dir / "Transmuta.exe").is_file():
+            raise SystemExit(f"{portable_dir} existe y no es un Transmuta portable: no se toca")
+        shutil.rmtree(portable_dir)
+    shutil.copytree(onedir, portable_dir)
+    (portable_dir / "portable.flag").write_text("Modo portable: los datos se guardan en data\\ junto a Transmuta.exe\n", encoding="utf-8")
+    leeme = LEEME.format(version=VERSION)
+    (portable_dir / "LEEME.txt").write_text(leeme, encoding="utf-8-sig")
+    zip_folder(portable_dir, portable_zip, "Transmuta")
+    (out / "LEEME.txt").write_text(leeme, encoding="utf-8-sig")
+    # Versiones anteriores (solo nuestros nombres exactos): así no se publica un instalador viejo por error.
+    current = {setup_exe.name, single_exe.name, portable_zip.name}
+    for stale in sorted(out.glob("Transmuta-*")):
+        if stale.is_file() and stale.name not in current and re.fullmatch(r"Transmuta-\d[\d.]*(-Setup\.exe|-Portable\.zip|\.exe)", stale.name):
+            stale.unlink()
+            print(f"Quitada version anterior: {stale.name}", flush=True)
+    sums = [f"{sha256(path)}  {path.name}" for path in (setup_exe, portable_zip, single_exe)]
+    (out / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")
+
+    for path in (setup_exe, single_exe, portable_dir / "Transmuta.exe"):
+        subsystem = pe_subsystem(path)
+        if subsystem != 2:
+            raise SystemExit(f"{path.name}: subsistema PE {subsystem}, se esperaba GUI (2)")
+        print(f"OK {path}  {path.stat().st_size // 1024} KB  PE GUI")
+    print(f"OK {portable_zip}  {portable_zip.stat().st_size // 1024} KB")
+    export_source(out / "GitHub" / "Transmuta")
+    print(f"RELEASE_OK={out}")
+
+
+if __name__ == "__main__":
+    main()

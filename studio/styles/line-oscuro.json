@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "line-oscuro",
+  "name": "Línea Oscuro",
+  "variant": "Oscuro",
+  "description": "Contorno oscuro para barras claras.",
+  "pack": "line",
+  "pack_name": "Línea",
+  "renderer": "line",
+  "order": 3,
+  "colors": {
+    "fg": "#1E1E1E",
+    "accent": ""
+  },
+  "palette_roles": {
+    "fg": "bg"
+  },
+  "mask_preference": "claro-neutro"
+}

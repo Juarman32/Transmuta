@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "soft-gray",
+  "name": "Soft Gray",
+  "description": "Grises suaves, esquinas más redondeadas y símbolo ligeramente menor.",
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "tile": {
+    "margin": 12,
+    "radius": 64,
+    "fill": "#242424",
+    "border": {
+      "color": "#6F6F6F",
+      "width": 4,
+      "small_size_min_px": 1
+    }
+  },
+  "glyph": {
+    "color": "#E6E6E6",
+    "max_width": 130,
+    "max_height": 130,
+    "opacity": 1.0
+  },
+  "mask": {
+    "strategy": "auto",
+    "reference_size": 32
+  },
+  "pack": "mono",
+  "pack_name": "Mono",
+  "renderer": "mono",
+  "order": 5,
+  "palette_roles": {
+    "tile.fill": "surface",
+    "tile.border.color": "muted",
+    "glyph.color": "fg"
+  },
+  "variant": "Soft Gray"
+}

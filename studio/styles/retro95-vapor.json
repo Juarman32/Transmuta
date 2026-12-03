@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "retro95-vapor",
+  "name": "Retro 95 Vapor",
+  "variant": "Vapor",
+  "description": "Windows 95 vaporwave: el icono recoloreado en rosa, cian y morado sobre un botón rosa.",
+  "pack": "retro95",
+  "pack_name": "Retro 95",
+  "renderer": "retro95",
+  "order": 3,
+  "colors": {
+    "surface": "#FF9ED8",
+    "fg": "#4B1D84",
+    "accent": ""
+  },
+  "palette_roles": {
+    "surface": "accent",
+    "fg": "bg"
+  },
+  "retro_tile": "button",
+  "pixel_palette": [
+    "#000000",
+    "#2A0845",
+    "#4B1D84",
+    "#8A2BE2",
+    "#B967FF",
+    "#FF71CE",
+    "#FF9ED8",
+    "#FFD1EC",
+    "#01CDFE",
+    "#05FFA1",
+    "#FFFB96",
+    "#FFFFFF",
+    "#6B6B9A"
+  ]
+}

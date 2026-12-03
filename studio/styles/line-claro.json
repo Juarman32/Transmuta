@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "line-claro",
+  "name": "Línea Claro",
+  "variant": "Claro",
+  "description": "Contorno fino sin fondo, como los iconos de línea de Windows 10.",
+  "pack": "line",
+  "pack_name": "Línea",
+  "renderer": "line",
+  "order": 1,
+  "colors": {
+    "fg": "#F2F2F2",
+    "accent": ""
+  },
+  "palette_roles": {
+    "fg": "fg"
+  },
+  "pack_default": true,
+  "mask_preference": "claro-neutro"
+}

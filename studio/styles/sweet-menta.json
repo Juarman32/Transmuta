@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "id": "sweet-menta",
+  "name": "Sweet Menta",
+  "variant": "Menta",
+  "description": "Menta y melocotón.",
+  "pack": "sweet",
+  "pack_name": "Sweet",
+  "renderer": "sweet",
+  "order": 2,
+  "colors": {
+    "accent": "#A8F0D1",
+    "accent2": "#FFC9A9",
+    "fg": "#245C4C"
+  },
+  "palette_roles": {
+    "accent": "accent2",
+    "accent2": "accent",
+    "fg": "auto"
+  }
+}

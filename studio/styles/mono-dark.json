@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "mono-dark",
+  "name": "Mono Dark",
+  "description": "Diseño original: negro puro, marco blanco y símbolo blanco.",
+  "canvas": {
+    "reference_size": 256,
+    "ico_sizes": [
+      16,
+      20,
+      24,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "outside": "transparent"
+  },
+  "tile": {
+    "margin": 10,
+    "radius": 48,
+    "fill": "#000000",
+    "border": {
+      "color": "#FFFFFF",
+      "width": 5,
+      "small_size_min_px": 1
+    }
+  },
+  "glyph": {
+    "color": "#FFFFFF",
+    "max_width": 142,
+    "max_height": 142,
+    "opacity": 1.0
+  },
+  "mask": {
+    "strategy": "auto",
+    "reference_size": 32
+  },
+  "pack": "mono",
+  "pack_name": "Mono",
+  "renderer": "mono",
+  "order": 1,
+  "palette_roles": {
+    "tile.fill": "bg",
+    "tile.border.color": "fg",
+    "glyph.color": "fg"
+  },
+  "pack_default": true,
+  "variant": "Dark"
+}
