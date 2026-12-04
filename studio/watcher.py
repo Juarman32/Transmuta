@@ -16,9 +16,10 @@ import i18n
 from i18n import _
 from paths import app_executable, app_script, data_root, ensure_data_dirs
 from engine import (
-    PINS, actual_exe, apply_icon, cache_key, custom_icon, effective_style, extract_icon, get_style, is_excluded, load_apps,
+    PINS, _path_or_none, actual_exe, appsfolder_id, apply_icon, cache_key, custom_icon, effective_style, extract_icon, get_style, is_excluded, load_apps,
     mask_override, read_config, resolve_shortcut, update_config,
 )
+from paths import inside
 
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -45,19 +46,134 @@ def safe_name(name: str) -> str:
     return "".join(character if character.isalnum() or character in "._-" else "-" for character in name).strip("-") or "App"
 
 
+_SKIPPED: set = set()
+
+
+class NoReliableIcon(RuntimeError):
+    """No se sabe qué icono tiene la app: mejor dejar el acceso como está que inventar uno."""
+
+
+def is_own_exe(path: Path | None) -> bool:
+    """True si la ruta es el propio Transmuta (o algo dentro de su carpeta)."""
+    if path is None:
+        return False
+    try:
+        own = app_executable().resolve()
+        return Path(path).resolve() == own or inside(Path(path), own.parent)
+    except OSError:
+        return False
+
+
+def icon_location_source(info: dict) -> tuple[Path, int] | None:
+    """Icono que el acceso ya tenía (p. ej. uno hecho a mano), si no es de Transmuta."""
+    location = str(info.get("IconLocation") or "").strip()
+    if not location:
+        return None
+    path_text, _sep, index_text = location.rpartition(",")
+    if not path_text or not index_text.strip().lstrip("-").isdigit():
+        path_text, index_text = location, "0"
+    path = Path(os.path.expandvars(path_text.strip().strip('"')))
+    if not path.is_file() or inside(path, data_root()) or is_own_exe(path):
+        return None
+    return path, int(index_text.strip())
+
+
+def _source_marker(original: Path) -> Path:
+    return original.with_suffix(".source.txt")
+
+
+def forget_generated(stem: str) -> None:
+    """Borra un original extraído y los iconos generados a partir de él (en todos los estilos)."""
+    for path in (data_root() / "originals" / f"{stem}.png", data_root() / "originals" / f"{stem}.source.txt"):
+        try:
+            path.unlink()
+        except OSError:
+            pass
+    for folder in (data_root() / "cache").glob("*"):
+        for path in list(folder.glob(f"{stem}.*")) + list(folder.glob(f"{stem}--*.*")):
+            try:
+                path.unlink()
+            except OSError:
+                pass
+
+
+def heal_originals() -> list[str]:
+    """Las versiones anteriores extraían originales sin anotar de dónde salían (y una podía tomar el
+    icono del propio Transmuta). Se descartan, junto con lo generado a partir de ellos: el watcher
+    vuelve a extraerlos bien en cuanto ve el acceso sin su icono."""
+    healed = []
+    for png in sorted((data_root() / "originals").glob("*.png")):
+        if not _source_marker(png).is_file():
+            forget_generated(png.stem)
+            healed.append(png.stem)
+    if healed:
+        log("healed_originals", items=healed)
+    return healed
+
+
+def extract_original(info: dict, exe: Path | None, original: Path) -> None:
+    """Extrae el icono original de un acceso sin app en el inventario. Recuerda de dónde salió:
+    si la fuente cambia (o es de una versión anterior, sin marca), se vuelve a extraer y se
+    descartan los iconos generados con la fuente anterior."""
+    if exe is not None and is_own_exe(exe):
+        exe = None
+    location = icon_location_source(info) if exe is None else None
+    if exe is None and location is None:
+        raise NoReliableIcon(_("No se reconoce el icono original de «{name}»: se deja como está", name=info["Name"]))
+    source = str(exe) if exe is not None else f"{location[0]},{location[1]}"
+    marker = _source_marker(original)
+    try:
+        previous = marker.read_text(encoding="utf-8").strip()
+    except OSError:
+        previous = None
+    if previous == source and original.is_file():
+        return
+    forget_generated(original.stem)
+    if exe is not None:
+        ok = extract_icon(exe, original)
+    elif location[0].suffix.lower() == ".ico":
+        ok = _ico_to_png(location[0], original)
+    else:
+        ok = extract_icon(location[0], original, location[1])
+    if ok:
+        marker.write_text(source, encoding="utf-8")
+
+
+def _ico_to_png(icon: Path, png: Path) -> bool:
+    from PIL import Image
+
+    try:
+        with Image.open(icon) as image:
+            sizes = image.info.get("sizes") or {image.size}
+            image.size = max(sizes)
+            png.parent.mkdir(parents=True, exist_ok=True)
+            image.convert("RGBA").save(png)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 def generate_for_link(info: dict, apps: list[dict], style: str) -> tuple[Path, str]:
     name = info["Name"]
     exe = actual_exe(info)
+    target = _path_or_none(info.get("Target"))
+    if is_own_exe(exe) and not (target is not None and is_own_exe(target)):
+        exe = None  # nunca usar el icono de Transmuta para otra app (solo si el acceso es del propio Transmuta)
     app = None
-    if exe:
-        app = next((candidate for candidate in apps if candidate["Exe"].lower() == str(exe).lower()), None)
+    store_id = appsfolder_id(info).lower()
+    if store_id:
+        # Acceso que abre una app de la Store: su icono es el del paquete (logo del inventario)
+        app = next((candidate for candidate in apps if str(candidate.get("AppId") or "").lower() == store_id), None)
+        if app is None or not app.get("OriginalPath") or not Path(app["OriginalPath"]).is_file():
+            raise NoReliableIcon(_("No se reconoce el icono original de «{name}»: se deja como está", name=name))
+    if exe and app is None:
+        app = next((candidate for candidate in apps if str(candidate.get("Exe") or "").lower() == str(exe).lower()), None)
     if app is None:
         app = next((candidate for candidate in apps if candidate["Name"].lower() == name.lower()), None)
     original = Path(app["OriginalPath"]) if app and app.get("OriginalPath") else None
     if original is None or not original.is_file():
         original = data_root() / "originals" / f"{safe_name(name)}.png"
-        if exe and not original.is_file():
-            extract_icon(exe, original)
+        extract_original(info, exe, original)
     original_text = str(original) if original.is_file() else ""
     override = mask_override(app["Name"] if app else name)
     stem = safe_name(name) + (f"--{safe_name(override)}" if override else "")
@@ -132,6 +248,7 @@ def restyle_all(style: str, progress=None) -> dict:
     """Aplica un estilo a todos los anclajes no excluidos. `progress(i, total, nombre)` es opcional."""
     ensure_data_dirs()
     with restyle_lock():
+        heal_originals()
         return _restyle_all(style, progress)
 
 
@@ -140,7 +257,7 @@ def _restyle_all(style: str, progress=None) -> dict:
     config = read_config()
     key = cache_key(style)
     links = [link for link in sorted(PINS.glob("*.lnk")) if not is_excluded(link, config)]
-    done, errors, changed = [], [], []
+    done, errors, changed, skipped = [], [], [], []
     for index, link in enumerate(links, 1):
         if progress:
             progress(index, len(links), link.stem)
@@ -152,12 +269,15 @@ def _restyle_all(style: str, progress=None) -> dict:
             process_link(link, apps, style)
             done.append(link.stem)
             changed.append(link.stem)
+        except NoReliableIcon as exc:
+            skipped.append(link.stem)
+            log("skipped", link=str(link), reason=str(exc)[:300])
         except Exception as exc:
             errors.append(f"{link.stem}: {str(exc)[:300]}")
             log("error", link=str(link), error=str(exc)[:1500])
     log("restyle_all", style=style, key=key, applied=len(done), changed=len(changed), errors=len(errors))
     _save_applied_key(key)
-    return {"style": style, "applied": done, "changed": changed, "errors": errors, "total": len(links)}
+    return {"style": style, "applied": done, "changed": changed, "errors": errors, "skipped": skipped, "total": len(links)}
 
 
 def _applied_key_path() -> Path:
@@ -221,6 +341,11 @@ def scan(stable: bool, pending: dict, failed: dict, apps: list[dict], tray=None,
             custom += 1
             pending.pop(link, None)
             failed.pop(link, None)
+            _SKIPPED.discard(link)
+        except NoReliableIcon as exc:
+            failed[link] = fingerprint  # no se reintenta hasta que el acceso cambie
+            _SKIPPED.add(link)
+            log("skipped", link=str(link), reason=str(exc)[:300])
         except Exception as exc:
             failed[link] = fingerprint
             errored.append(link.stem)
@@ -240,7 +365,8 @@ def scan(stable: bool, pending: dict, failed: dict, apps: list[dict], tray=None,
         "custom_links": custom,
         "excluded_links": excluded,
         "pending": len(pending),
-        "failures": len(failed),
+        "failures": len([link for link in failed if link not in _SKIPPED]),
+        "skipped": len([link for link in failed if link in _SKIPPED]),
         "style": style,
         "paused": paused,
         "executable": str(app_executable()),
@@ -248,7 +374,12 @@ def scan(stable: bool, pending: dict, failed: dict, apps: list[dict], tray=None,
     # Escritura atómica: la GUI lee este archivo cada pocos segundos.
     temporary = root / "status.tmp"
     temporary.write_text(status, encoding="utf-8")
-    os.replace(temporary, root / "status.json")
+    for attempt in range(5):
+        try:
+            os.replace(temporary, root / "status.json")
+            break
+        except PermissionError:  # la ventana lo está leyendo justo ahora: se reintenta enseguida
+            time.sleep(0.1 * (attempt + 1))
     if tray is not None:
         state = _("en pausa") if paused else _("{custom}/{total} iconos", custom=custom, total=len(links))
         tray.set_tooltip(f"Transmuta · {state}")
@@ -327,6 +458,7 @@ def run(once: bool = False) -> None:
         log("migrated", items=migrated)
     if not once and not single_instance():
         return
+    heal_originals()
     apps = load_apps()
     pending, failed = {}, {}
     log("started", mode="once" if once else "watch", pid=os.getpid(), apps=len(apps), executable=str(app_executable()))

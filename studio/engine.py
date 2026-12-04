@@ -10,6 +10,7 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
 
 from PIL import Image, ImageDraw
 
@@ -354,6 +355,37 @@ def resolve_shortcut(link: Path) -> dict:
     return json.loads(result.stdout)
 
 
+def _path_or_none(value) -> Path | None:
+    """Ruta de un campo del acceso, o None si está vacío. Ojo: Path("") es la carpeta actual, no «nada»."""
+    text = os.path.expandvars(str(value or "")).strip().strip('"')
+    return Path(text) if text else None
+
+
+EXPLORER_NAMES = {"file explorer", "explorador de archivos", "explorador", "windows explorer", "文件资源管理器",
+                  "explorateur de fichiers", "datei-explorer", "esplora file", "explorador de ficheiros"}
+
+
+def is_explorer_link(info: dict) -> bool:
+    """El acceso del Explorador de archivos no apunta a ningún .exe: se reconoce por su nombre en shell32 (-22579)."""
+    if str(info.get("Name", "")).strip().lower() in EXPLORER_NAMES:
+        return True
+    try:
+        raw = Path(info.get("Link") or "").read_bytes()
+    except OSError:
+        return False
+    return "shell32.dll,-22579" in _wide_text(raw).lower()
+
+
+def _own_folder(path: Path) -> bool:
+    """Carpeta de Transmuta: nunca se adivina un .exe ahí (sería el propio Transmuta)."""
+    try:
+        own = app_executable().resolve().parent
+        resolved = path.resolve()
+        return resolved == own or own in resolved.parents
+    except OSError:
+        return False
+
+
 def actual_exe(info: dict) -> Path | None:
     advertised = {
         "craft anything": "craft-anything.exe",
@@ -362,15 +394,24 @@ def actual_exe(info: dict) -> Path | None:
         "photocraft": "photocraft.exe",
     }
     name = info["Name"].lower()
-    working = Path(os.path.expandvars(info.get("WorkingDirectory") or ""))
-    if name in advertised and str(working) != ".":
+    working = _path_or_none(info.get("WorkingDirectory"))
+    if name in advertised and working is not None:
         candidate = working / advertised[name]
         if candidate.is_file():
             return candidate
-    target = Path(os.path.expandvars(info.get("Target") or ""))
+    if appsfolder_id(info):
+        return None  # explorer.exe solo abre la app de la Store: su icono es el del paquete
+    target = _path_or_none(info.get("Target"))
+    if target is None:
+        # Accesos especiales de Windows sin .exe (Explorador, Configuración…): no se adivina nada,
+        # salvo el Explorador, cuyo icono es el de explorer.exe.
+        if is_explorer_link(info):
+            explorer = Path(os.environ.get("WINDIR", r"C:\Windows")) / "explorer.exe"
+            return explorer if explorer.is_file() else None
+        return None
     if target.suffix.lower() == ".exe" and target.is_file():
         return target
-    if working.is_dir():
+    if working is not None and working.is_dir() and not _own_folder(working):
         excluded = re.compile(r"(?i)(unins|uninst|setup|update|patch|cli|helper|crash|service)")
         candidates = [path for path in working.glob("*.exe") if path.is_file() and not excluded.search(path.name)]
         if candidates:
@@ -671,16 +712,113 @@ def pinned_links() -> list[Path]:
     return sorted(PINS.glob("*.lnk"), key=lambda path: path.name.lower()) if PINS.is_dir() else []
 
 
+def is_packaged(app: dict) -> bool:
+    """App empaquetada (Microsoft Store / MSIX): su identificador es «familia!app»."""
+    return "!" in str(app.get("AppId") or "")
+
+
+def _wide_text(raw: bytes) -> str:
+    """Texto legible de datos binarios: UTF-16 en las dos alineaciones posibles (en un .lnk las
+    cadenas pueden empezar en un byte impar) y bytes sueltos."""
+    return "\n".join((raw.decode("utf-16le", errors="ignore"), raw[1:].decode("utf-16le", errors="ignore"),
+                      raw.decode("latin-1", errors="ignore")))
+
+
+def _link_text(link: Path) -> str:
+    try:
+        raw = Path(link).read_bytes()
+    except OSError:
+        return ""
+    return _wide_text(raw).lower()
+
+
 def pinned_links_for(app: dict) -> list[Path]:
     shortcuts = app.get("Shortcuts") or []
     if isinstance(shortcuts, str):  # ConvertTo-Json puede aplanar listas de un elemento
         shortcuts = [shortcuts]
     links = [Path(path) for path in shortcuts if Path(path).parent == PINS and Path(path).is_file()]
+    if not links and is_packaged(app):
+        # Acceso creado para anclar una app de la Store: lleva su identificador (en los argumentos
+        # «shell:AppsFolder\…» y como AppUserModelID).
+        aumid = str(app["AppId"]).lower()
+        links = [link for link in pinned_links() if aumid in _link_text(link)]
     if not links:
         candidate = PINS / f"{app['Name']}.lnk"
         if candidate.is_file():
             links = [candidate]
     return links
+
+
+def taskband_text() -> str:
+    """Texto del registro de anclajes de la barra (Taskband\\Favorites), en minúsculas.
+
+    Windows no crea un archivo .lnk para las apps de la Store ancladas: solo las apunta ahí,
+    así que su icono sale del paquete y no se puede cambiar sin un acceso propio."""
+    try:
+        import winreg
+
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband") as key:
+            raw = winreg.QueryValueEx(key, "Favorites")[0]
+    except (OSError, ImportError):
+        return ""
+    return _wide_text(bytes(raw)).lower()
+
+
+def store_pinned(app: dict, text: str) -> bool:
+    """True si la app de la Store está anclada «a la manera de la Store» (sin .lnk propio)."""
+    if not is_packaged(app) or not text:
+        return False
+    if (PINS / f"{app['Name']}.lnk").is_file():
+        return False
+    # Windows lo apunta por su identificador («Claude_pzs8sxrjxfjjc!Claude») o, a veces, por «Nombre.lnk»
+    if str(app["AppId"]).lower() in text:
+        return True
+    name = re.escape(f"{app['Name']}.lnk".lower())
+    return re.search(rf"(?<![a-z0-9_.-]){name}", text) is not None
+
+
+def appsfolder_id(info: dict) -> str:
+    """Identificador de app de la Store si el acceso la abre: «Transmuta.exe --open-app <id>» (los que
+    crea Transmuta) o «explorer.exe shell:AppsFolder\\<id>» (los de la 0.5.2/0.5.3 o hechos a mano)."""
+    arguments = str(info.get("Arguments") or "")
+    match = re.search(r"--open-app\s+\"?([\w.\-]+![\w.\-]+)", arguments)
+    if match:
+        return match.group(1)
+    match = re.search(r"shell:appsfolder\\([^\s\"]+)", arguments, re.I)
+    if match and re.split(r"[\\/]", str(info.get("Target") or ""))[-1].lower() == "explorer.exe":
+        return match.group(1)
+    return ""
+
+
+def store_launch_command(app_id: str) -> tuple[str, str]:
+    """Programa y argumentos del acceso de una app de la Store. No puede ser explorer.exe con
+    «shell:AppsFolder\\…»: Windows 11 lo reconoce como la app de la Store y ancla el paquete (con su
+    icono) en lugar del acceso. Con Transmuta como lanzador el anclaje es un acceso normal."""
+    if getattr(sys, "frozen", False):
+        return str(app_executable()), f"--open-app {app_id}"
+    pythonw = Path(sys.executable).with_name("pythonw.exe")
+    return str(pythonw if pythonw.is_file() else Path(sys.executable)), f'"{app_script()}" --open-app {app_id}'
+
+
+def store_pin_id(app_id: str) -> str:
+    """AppUserModelID del acceso: el de la propia app. Así Windows agrupa la ventana de la app abierta
+    bajo este anclaje (con su icono) en lugar de mostrar un botón aparte. Como el acceso abre
+    Transmuta.exe (no explorer.exe), Windows no lo cambia por el anclaje de la Store al anclarlo.
+    Transmuta fija su propia identidad (setup_support.APP_USER_MODEL_ID) para no entrar en ese grupo."""
+    return app_id
+
+
+def create_store_shortcut(link: Path, app_id: str, icon: Path, description: str) -> Path:
+    """Acceso normal que abre una app de la Store con el icono de Transmuta."""
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if link.exists():
+        link.unlink()  # se rehace entero (p. ej. uno de la 0.5.2, que llevaba el identificador de la app)
+    target, arguments = store_launch_command(app_id)
+    result = run_ps("create_store_pin.ps1", "-Link", str(link), "-Target", target, "-Arguments", arguments,
+                    "-PinId", store_pin_id(app_id), "-Icon", str(icon), "-Description", description)
+    if result.returncode != 0 or not link.is_file():
+        raise RuntimeError(result.stderr.strip() or result.stdout.strip() or "create_store_pin")
+    return link
 
 
 def _backup_dirs() -> list[Path]:

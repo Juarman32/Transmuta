@@ -34,9 +34,11 @@ from engine import (
     effective_style,
     windows_theme,
     apply_icon,
+    create_store_shortcut,
     custom_icon,
     generate_icon,
     is_excluded,
+    is_packaged,
     list_styles,
     load_apps,
     original_backup,
@@ -49,6 +51,8 @@ from engine import (
     run_ps,
     set_excluded,
     set_mask_override,
+    store_pinned,
+    taskband_text,
     update_config,
 )
 from paths import app_executable, app_script, data_root, ensure_data_dirs, legacy_root, resource_root
@@ -73,7 +77,7 @@ MASK_LABELS = {
 
 def mask_label(value: str) -> str:
     return _("Propio") if str(value).startswith("file:") else _(MASK_LABELS.get(value, value))
-FILTERS = (("all", "Todas"), ("pinned", "Ancladas"), ("pending", "Pendientes"))
+FILTERS = (("all", "Todas"), ("pinned", "Ancladas"), ("pending", "Pendientes"), ("games", "Juegos"))
 
 
 def cli_command(*arguments: str) -> list[str]:
@@ -651,9 +655,11 @@ class StudioGUI:
 
     def app_matches(self, app: dict, query: str, mode: str) -> bool:
         state = self.pin_state.get(app["Id"], {})
-        if mode == "pinned" and not state.get("links"):
+        if mode == "pinned" and not (state.get("links") or state.get("store_pin")):
             return False
         if mode == "pending" and not (state.get("links") and not state.get("custom") and not state.get("excluded")):
+            return False
+        if mode == "games" and app.get("Kind") != "game":
             return False
         if query and query not in app["Name"].lower() and query not in str(app.get("Publisher") or "").lower():
             return False
@@ -661,6 +667,8 @@ class StudioGUI:
 
     def state_symbol(self, app_id: str) -> str:
         state = self.pin_state.get(app_id, {})
+        if state.get("store_pin"):
+            return "○"
         if not state.get("links"):
             return ""
         if state.get("excluded"):
@@ -684,11 +692,12 @@ class StudioGUI:
             shown += 1
         counts = {
             "all": len(self.apps),
-            "pinned": sum(1 for state in self.pin_state.values() if state.get("links")),
+            "pinned": sum(1 for state in self.pin_state.values() if state.get("links") or state.get("store_pin")),
             "pending": sum(1 for state in self.pin_state.values() if state.get("links") and not state.get("custom") and not state.get("excluded")),
+            "games": sum(1 for app in self.apps if app.get("Kind") == "game"),
         }
         for value, (button, text) in self.filter_buttons.items():
-            button.configure(text=f"{text} {counts[value]}" if self.pin_state or value == "all" else text)
+            button.configure(text=f"{text} {counts[value]}" if self.pin_state or value in ("all", "games") else text)
         self.count_var.set(_("{shown} de {total} aplicaciones", shown=shown, total=len(self.apps)) if query or mode != "all"
                            else _("{total} aplicaciones", total=len(self.apps)))
         if self.current_id and self.tree.exists(self.current_id):
@@ -751,11 +760,13 @@ class StudioGUI:
             config = read_config()
             state = {}
             owned = set()
+            band = taskband_text()
             for app in apps:
                 links = pinned_links_for(app)
                 owned.update(link.name.lower() for link in links)
                 state[app["Id"]] = {
                     "links": links,
+                    "store_pin": not links and store_pinned(app, band),
                     "custom": any(custom_icon(link) is not None for link in links),
                     "excluded": any(is_excluded(link, config) for link in links),
                     "restorable": any(original_backup(link) is not None for link in links),
@@ -789,7 +800,9 @@ class StudioGUI:
             return
         self.app_title.configure(text=app["Name"])
         state = self.pin_state.get(app["Id"], {})
-        if not state.get("links"):
+        if state.get("store_pin"):
+            chip, style = _("○ Anclada como app de la Store"), "Accent.TLabel"
+        elif not state.get("links"):
             chip, style = _("No anclada"), "PanelMuted.TLabel"
         elif state.get("excluded"):
             chip, style = _("⊘ Excluida del watcher"), "Warning.TLabel"
@@ -818,8 +831,12 @@ class StudioGUI:
         def enable(widget, condition):
             widget.state(["!disabled"] if condition and not busy else ["disabled"])
 
-        self.apply_button.configure(text=_("Aplicar a la barra") if pinned or not self.pin_state else _("No está anclada"))
-        enable(self.apply_button, pinned)
+        store = bool(app) and is_packaged(app) and not pinned
+        if store:
+            self.apply_button.configure(text=_("Crear acceso para anclar…"))
+        else:
+            self.apply_button.configure(text=_("Aplicar a la barra") if pinned or not self.pin_state else _("No está anclada"))
+        enable(self.apply_button, pinned or store)
         enable(self.restore_button, pinned and state.get("custom") and state.get("restorable"))
         enable(self.exclude_check, pinned)
         enable(self.export_button, app is not None)
@@ -1571,6 +1588,9 @@ class StudioGUI:
         app = self.current_app()
         state = self.pin_state.get(app["Id"], {}) if app else {}
         links = list(state.get("links", []))
+        if app and not links and is_packaged(app):
+            self.create_store_pin()
+            return
         if not app or not links:
             self.status_var.set(_("Esta aplicación no está anclada a la barra de tareas"))
             return
@@ -1589,6 +1609,42 @@ class StudioGUI:
             self.refresh_pins()
 
         self.run_job(work, done, action=True, label=_("Aplicando icono a {app}…", app=app["Name"]))
+
+    def create_store_pin(self) -> None:
+        """Las apps de la Store ancladas no tienen .lnk (su icono sale del paquete). Se crea un acceso
+        normal que las abre, con el icono de Transmuta, para anclarlo en su lugar."""
+        from tkinter import messagebox
+
+        app = self.current_app()
+        if not app or not is_packaged(app):
+            return
+        style_id, override = self.preview_id(), self.current_override()
+        stem = safe_stem(app["Name"]) + (f"--{safe_stem(override)}" if override else "")
+        state = self.pin_state.get(app["Id"], {})
+        was_pinned = bool(state.get("store_pin") or state.get("links"))
+
+        def work():
+            ico = data_root() / "applied" / style_id / f"{stem}.ico"
+            png = data_root() / "applied" / style_id / f"{stem}.png"
+            result = generate_icon(app["Name"], app.get("OriginalPath", ""), style_id, ico, png, override)
+            name = "".join(c for c in app["Name"] if c not in '\\/:*?"<>|').strip() or "App"
+            return create_store_shortcut(data_root() / "anclar" / f"{name}.lnk", app["AppId"], Path(result["ico"]), app["Name"])
+
+        def done(link):
+            self.write_log(_("Acceso para anclar creado: {path}", path=link), "ok")
+            steps = _("Se abrirá la carpeta con «{name}». Haz clic derecho sobre él y elige «Anclar a la barra de tareas» "
+                      "(en Windows 11 puede estar dentro de «Mostrar más opciones»).", name=link.stem)
+            if was_pinned:
+                steps += "\n\n" + _("Antes, quita de la barra el anclaje que ya tienes de {app}, para no verlo dos veces.", app=app["Name"])
+            steps += "\n\n" + _("Desde ese momento Transmuta la reconoce como anclada y la cambia con el resto de la barra.")
+            steps += "\n\n" + _("Al abrir {app}, su ventana aparece en ese mismo botón, con el icono de Transmuta.", app=app["Name"])
+            messagebox.showinfo(_("Anclar {app}", app=app["Name"]), steps, parent=self.root)
+            try:
+                subprocess.Popen(["explorer.exe", "/select,", str(link)], creationflags=CREATE_NO_WINDOW)
+            except OSError as exc:
+                self.report_error(exc, _("Abrir"))
+
+        self.run_job(work, done, action=True, label=_("Creando acceso para {app}…", app=app["Name"]))
 
     def restore_selected(self) -> None:
         from tkinter import messagebox
@@ -1711,6 +1767,8 @@ class StudioGUI:
                              total=result["total"]), "error" if errors else "ok")
             for error in errors[:5]:
                 self.write_log(error, "error")
+            if result.get("skipped"):
+                self.write_log(_("Sin cambios (no se reconoce su icono original): {names}", names=", ".join(result["skipped"])))
             self.status_var.set(_("Barra actualizada") + (_(" con {count} errores", count=len(errors)) if errors else ""))
             self.refresh_pins()
 

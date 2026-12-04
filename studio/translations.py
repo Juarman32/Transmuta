@@ -494,4 +494,27 @@ CATALOG: dict[str, tuple[str, str]] = {
     "La búsqueda de actualizaciones llegará pronto.\n\nDe momento, descarga la última versión desde la página del proyecto. Tus ajustes se conservan al actualizar.":
         ("Update checking is coming soon.\n\nFor now, download the latest version from the project page. Your settings are kept when you update.",
          "检查更新功能即将推出。\n\n目前请从项目页面下载最新版本。更新时会保留你的设置。"),
+
+    # ------------------------------------------------------------------ escaneo y accesos especiales
+    "Juegos": ("Games", "游戏"),
+    "No se reconoce el icono original de «{name}»: se deja como está":
+        ("Can't tell what the original icon of “{name}” is: leaving it as it is", "无法识别“{name}”的原始图标：保持不变"),
+    "Sin cambios (no se reconoce su icono original): {names}":
+        ("Unchanged (original icon not recognized): {names}", "未更改（无法识别原始图标）：{names}"),
+
+    # ------------------------------------------------------------------ apps de la Store
+    "○ Anclada como app de la Store": ("○ Pinned as a Store app", "○ 已作为应用商店应用固定"),
+    "Crear acceso para anclar…": ("Create shortcut to pin…", "创建用于固定的快捷方式…"),
+    "Acceso para anclar creado: {path}": ("Shortcut to pin created: {path}", "已创建用于固定的快捷方式：{path}"),
+    "Se abrirá la carpeta con «{name}». Haz clic derecho sobre él y elige «Anclar a la barra de tareas» (en Windows 11 puede estar dentro de «Mostrar más opciones»).":
+        ("A folder with “{name}” will open. Right-click it and choose “Pin to taskbar” (on Windows 11 it may be under “Show more options”).",
+         "将打开包含“{name}”的文件夹。右键单击它并选择“固定到任务栏”（在 Windows 11 中可能位于“显示更多选项”中）。"),
+    "Antes, quita de la barra el anclaje que ya tienes de {app}, para no verlo dos veces.":
+        ("First unpin the {app} you already have on the taskbar, so it doesn't appear twice.", "请先取消固定任务栏上已有的 {app}，以免出现两个。"),
+    "Desde ese momento Transmuta la reconoce como anclada y la cambia con el resto de la barra.":
+        ("From then on Transmuta recognizes it as pinned and restyles it with the rest of the taskbar.", "此后 Transmuta 会将其识别为已固定，并与任务栏上的其他图标一起更改。"),
+    "Anclar {app}": ("Pin {app}", "固定 {app}"),
+    "Creando acceso para {app}…": ("Creating shortcut for {app}…", "正在为 {app} 创建快捷方式…"),
+    "Al abrir {app}, su ventana aparece en ese mismo botón, con el icono de Transmuta.":
+        ("When you open {app}, its window appears on that same button, with the Transmuta icon.", "打开 {app} 时，其窗口会出现在同一个按钮上，并使用 Transmuta 图标。"),
 }

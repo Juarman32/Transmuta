@@ -17,6 +17,39 @@ import time
 from i18n import _
 
 APP_NAME = "Transmuta"
+# Identidad de Transmuta en la barra de tareas (la fija app.py para todo el proceso y la llevan sus
+# accesos). Hace falta porque los accesos que ancla para apps de la Store abren Transmuta.exe con el
+# identificador de esa app, y sin una identidad propia Windows juntaría sus ventanas con las de la app.
+APP_USER_MODEL_ID = "Juarman.Transmuta"
+
+_SET_APP_ID = r"""
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+namespace TransmutaLink {
+    [StructLayout(LayoutKind.Sequential, Pack = 4)] public struct PropertyKey { public Guid FormatId; public uint PropertyId; }
+    [StructLayout(LayoutKind.Explicit, Size = 24)] public struct PropVariant { [FieldOffset(0)] public ushort Type; [FieldOffset(8)] public IntPtr Pointer; }
+    [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IPropertyStore { void GetCount(out uint c); void GetAt(uint i, out PropertyKey k); void GetValue(ref PropertyKey k, out PropVariant v); void SetValue(ref PropertyKey k, ref PropVariant v); void Commit(); }
+    [ComImport, Guid("0000010b-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IPersistFile { void GetClassID(out Guid g); [PreserveSig] int IsDirty(); void Load([MarshalAs(UnmanagedType.LPWStr)] string f, uint m); void Save([MarshalAs(UnmanagedType.LPWStr)] string f, [MarshalAs(UnmanagedType.Bool)] bool r); void SaveCompleted([MarshalAs(UnmanagedType.LPWStr)] string f); void GetCurFile([MarshalAs(UnmanagedType.LPWStr)] out string f); }
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")] public class ShellLink { }
+    public static class Tool {
+        public static void SetAppId(string path, string appId) {
+            object link = new ShellLink();
+            IPersistFile file = (IPersistFile)link;
+            file.Load(path, 2);
+            IPropertyStore store = (IPropertyStore)link;
+            PropertyKey key = new PropertyKey { FormatId = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), PropertyId = 5 };
+            PropVariant value = new PropVariant { Type = 31 };
+            value.Pointer = Marshal.StringToCoTaskMemUni(appId);
+            try { store.SetValue(ref key, ref value); store.Commit(); file.Save(path, true); }
+            finally { Marshal.FreeCoTaskMem(value.Pointer); Marshal.ReleaseComObject(link); }
+        }
+    }
+}
+'@
+"""
 PUBLISHER = "Juarman"
 EXE_NAME = "Transmuta.exe"
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Transmuta"
@@ -44,7 +77,10 @@ def startup_link() -> Path:
 
 
 def _ps(script: str, timeout: int = 60) -> subprocess.CompletedProcess:
-    return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
+    import base64
+
+    encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+    return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
                           capture_output=True, text=True, timeout=timeout, creationflags=CREATE_NO_WINDOW)
 
 
@@ -52,7 +88,8 @@ def _quote(value: str) -> str:
     return "'" + str(value).replace("'", "''") + "'"
 
 
-def create_shortcut(link: Path, target: Path, arguments: str = "", description: str = "", minimized: bool = False) -> None:
+def create_shortcut(link: Path, target: Path, arguments: str = "", description: str = "", minimized: bool = False,
+                    app_id: str = APP_USER_MODEL_ID) -> None:
     link.parent.mkdir(parents=True, exist_ok=True)
     script = (
         "$s = (New-Object -ComObject WScript.Shell).CreateShortcut(" + _quote(str(link)) + ");"
@@ -62,7 +99,8 @@ def create_shortcut(link: Path, target: Path, arguments: str = "", description: 
         f"$s.IconLocation = {_quote(str(target) + ',0')};"
         f"$s.Description = {_quote(description)};"
         + ("$s.WindowStyle = 7;" if minimized else "")
-        + "$s.Save()"
+        + "$s.Save()\n"
+        + (_SET_APP_ID + f"[TransmutaLink.Tool]::SetAppId({_quote(str(link))}, {_quote(app_id)})\n" if app_id else "")
     )
     result = _ps(script)
     if result.returncode != 0 or not link.is_file():

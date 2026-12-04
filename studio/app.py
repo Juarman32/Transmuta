@@ -5,11 +5,21 @@ import json
 from pathlib import Path
 import sys
 
+if __name__ == "__main__" and len(sys.argv) == 3 and sys.argv[1] == "--open-app":
+    # Lanzador de los accesos que ancla Transmuta para las apps de la Store: abre la app y termina.
+    # Va antes de cargar nada más para que sea instantáneo.
+    import os
+    import re as _re
+
+    if _re.fullmatch(r"[\w.\-]+![\w.\-]+", sys.argv[2]):
+        os.startfile("shell:AppsFolder\\" + sys.argv[2])  # type: ignore[attr-defined]
+    sys.exit(0)
+
 from paths import app_executable, app_script, data_root, ensure_data_dirs, resource_root
 from engine import generate_icon, list_styles, load_apps, patch_lnk, read_config
 import i18n
 
-VERSION = "0.5.0"
+VERSION = "0.5.5"
 
 
 def cli_command(*arguments: str) -> list[str]:
@@ -41,7 +51,21 @@ def self_test() -> dict:
     return report
 
 
+def set_process_app_id() -> None:
+    """Fija la identidad de Transmuta en la barra de tareas (ver setup_support.APP_USER_MODEL_ID)."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        from setup_support import APP_USER_MODEL_ID
+
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
+    except (AttributeError, OSError, ImportError):
+        pass
+
+
 def main() -> None:
+    set_process_app_id()
     parser = argparse.ArgumentParser(description="Transmuta")
     parser.add_argument("--version", action="store_true")
     parser.add_argument("--uninstall", action="store_true", help="Desinstala la copia instalada con el Setup")
