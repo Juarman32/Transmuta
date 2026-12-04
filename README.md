@@ -4,7 +4,7 @@
 
 **Convierte los iconos anclados en tu barra de tareas de Windows en un pack coherente.**
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.5.0-f10030?style=flat-square)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.5.5-f10030?style=flat-square)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4?style=flat-square&logo=windows&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776ab?style=flat-square&logo=python&logoColor=white)
 ![Idiomas](https://img.shields.io/badge/idiomas-ES%20%C2%B7%20EN%20%C2%B7%20%E4%B8%AD%E6%96%87-555555?style=flat-square)

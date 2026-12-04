@@ -4,7 +4,7 @@
 
 **把固定在 Windows 任务栏上的应用图标，统一成一套风格一致的图标包。**
 
-![版本](https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.5.0-f10030?style=flat-square)
+![版本](https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.5.5-f10030?style=flat-square)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4?style=flat-square&logo=windows&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776ab?style=flat-square&logo=python&logoColor=white)
 ![语言](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-ES%20%C2%B7%20EN%20%C2%B7%20%E4%B8%AD%E6%96%87-555555?style=flat-square)

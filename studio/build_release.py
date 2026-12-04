@@ -161,33 +161,69 @@ SOURCE_FILES = ("styles/*.json", "palettes/*.json", "scripts/*.ps1", "assets/*")
 SOURCE_SKIP = {"build.py"}  # build de desarrollo con rutas de este equipo
 
 
+# En un repositorio git (ya publicado) estos archivos son del autor: no se pisan.
+OWNED_BY_AUTHOR = {"README.md", "README.en.md", "README.zh-CN.md", "LICENSE"}
+
+
+def _source_files() -> list[tuple[Path, Path]]:
+    """(origen, ruta relativa en el repositorio) de todo lo que se publica."""
+    repo = STUDIO.parent / "repo"
+    files = [(path, path.relative_to(repo)) for path in sorted(repo.rglob("*"))
+             if path.is_file() and "__pycache__" not in path.parts]
+    for path in sorted(STUDIO.glob("*.py")):
+        if path.name not in SOURCE_SKIP:
+            files.append((path, Path("studio") / path.name))
+    for pattern in SOURCE_FILES:
+        for path in sorted(STUDIO.glob(pattern)):
+            files.append((path, Path("studio") / path.relative_to(STUDIO)))
+    return files
+
+
+def _bump_badge(readme: Path) -> bool:
+    """Solo cambia el número de versión de la insignia del README; el resto es del autor."""
+    text = readme.read_text(encoding="utf-8")
+    updated = re.sub(r"(img\.shields\.io/badge/[^)\s]*?-)\d+\.\d+\.\d+(-[0-9a-fA-F]{6})", rf"\g<1>{VERSION}\g<2>", text)
+    if updated != text:
+        readme.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
 def export_source(target: Path) -> None:
-    """Carpeta lista para subir a GitHub: README en tres idiomas, código y recursos, sin datos personales."""
+    """Carpeta lista para subir a GitHub: README en tres idiomas, código y recursos, sin datos personales.
+
+    Si la carpeta ya es un repositorio git, se actualiza en su sitio: no se borra nada (ni .git ni
+    archivos que el autor haya añadido) y README/LICENSE no se sobrescriben."""
     repo = STUDIO.parent / "repo"
     if not (repo / "README.md").is_file():
         print("AVISO: no hay carpeta repo con el README; no se exporta el código", flush=True)
         return
-    if target.exists():
+    in_git = (target / ".git").exists()
+    if target.exists() and not in_git:
         if not (target / "README.md").is_file() or not (target / "studio" / "app.py").is_file():
             raise SystemExit(f"{target} existe y no es una exportación de Transmuta: no se toca")
         shutil.rmtree(target)
-    shutil.copytree(repo, target, ignore=shutil.ignore_patterns("__pycache__"))
-    studio = target / "studio"
-    studio.mkdir(parents=True, exist_ok=True)
-    for path in sorted(STUDIO.glob("*.py")):
-        if path.name not in SOURCE_SKIP:
-            shutil.copy2(path, studio / path.name)
-    for pattern in SOURCE_FILES:
-        for path in sorted(STUDIO.glob(pattern)):
-            destination = studio / path.relative_to(STUDIO)
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, destination)
-    personal = [p for p in target.rglob("*") if p.name in ("inventory.json", "config.json", "INFORME.json")
-                or p.parent.name in ("originals", "icons", "data")]
+    changed = []
+    for source, relative in _source_files():
+        destination = target / relative
+        if in_git and relative.as_posix() in OWNED_BY_AUTHOR and destination.exists():
+            if relative.name.startswith("README") and _bump_badge(destination):
+                changed.append(relative.as_posix() + " (versión)")
+            continue
+        if destination.is_file() and destination.read_bytes() == source.read_bytes():
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+        changed.append(relative.as_posix())
+    personal = [p for p in target.rglob("*") if ".git" not in p.parts and (p.name in ("inventory.json", "config.json", "INFORME.json")
+                or p.parent.name in ("originals", "icons", "data"))]
     if personal:
         raise SystemExit(f"La exportación del código contiene datos personales: {personal[:5]}")
-    files = sum(1 for p in target.rglob("*") if p.is_file())
-    print(f"OK {target}  ({files} archivos, listo para GitHub)", flush=True)
+    mode = "repositorio git actualizado en su sitio" if in_git else "listo para GitHub"
+    print(f"OK {target}  ({mode}; {len(changed)} archivos cambiados)", flush=True)
+    if in_git:
+        for name in changed:
+            print(f"   cambiado: {name}", flush=True)
 
 
 def main() -> None:
