@@ -1927,6 +1927,8 @@ class StudioGUI:
             else:
                 color, title = P["faint"], _("Watcher detenido")
             detail = counts + ("\n" + _("{count} con error (ver registro)", count=failures) if failures else "")
+            if alive and status.get("memory_mb"):
+                detail += "\n" + _("Memoria del watcher: {mb} MB (funciona aunque cierres esta ventana)", mb=round(float(status["memory_mb"])))
             custom = status.get("custom_links")
             if self.last_custom_count is not None and custom != self.last_custom_count:
                 self.refresh_pins()

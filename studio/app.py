@@ -20,7 +20,7 @@ from paths import app_executable, app_script, data_root, ensure_data_dirs, resou
 from engine import generate_icon, list_styles, load_apps, patch_lnk, read_config
 import i18n
 
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 
 
 def cli_command(*arguments: str) -> list[str]:
@@ -107,6 +107,8 @@ def main() -> None:
     parser.add_argument("--delete-data", action="store_true", help="Con --uninstall: borra también los ajustes")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--install-startup", action="store_true", help="Arranca el watcher al iniciar Windows")
+    parser.add_argument("--stop-all", action="store_true",
+                        help="Cierra el watcher y la app de esta carpeta (lo usa el instalador); con --delete-data borra también los ajustes")
     parser.add_argument("--scan", action="store_true", help="Escanea las aplicaciones del equipo (inventario e iconos)")
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--watch", action="store_true")
@@ -127,6 +129,10 @@ def main() -> None:
     if args.uninstall:
         import setup_support
         sys.exit(setup_support.uninstall(silent=args.silent, keep_data=False if args.delete_data else None))
+    if args.stop_all:
+        import setup_support
+        setup_support.prepare_uninstall(app_executable().parent, delete_data=args.delete_data, remove_links=False)
+        return
     if args.version:
         emit(f"Transmuta {VERSION}")
         return

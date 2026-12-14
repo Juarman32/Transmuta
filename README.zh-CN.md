@@ -4,7 +4,7 @@
 
 **把固定在 Windows 任务栏上的应用图标，统一成一套风格一致的图标包。**
 
-![版本](https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.6.0-f10030?style=flat-square)
+![版本](https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.6.1-f10030?style=flat-square)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4?style=flat-square&logo=windows&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776ab?style=flat-square&logo=python&logoColor=white)
 ![语言](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-ES%20%C2%B7%20EN%20%C2%B7%20%E4%B8%AD%E6%96%87-555555?style=flat-square)
@@ -132,7 +132,7 @@ Windows 任务栏上的图标五花八门，颜色、形状和风格互不相干
 
 ## 从源码构建
 
-**要求：** Windows 10/11，Python 3.12 或更高版本。
+**要求：** Windows 10/11，Python 3.12 或更高版本。生成安装程序需要 [Inno Setup](https://jrsoftware.org/isinfo.php) 6 或更高版本（没有它时，`build_release.py` 会生成早期版本的自制安装程序）。
 
 ```powershell
 pip install -r requirements.txt
@@ -153,8 +153,10 @@ python studio\build_release.py C:\输出\文件夹
 | `Transmuta.exe --watch` | 无窗口启动监视器（随 Windows 启动时使用） |
 | `Transmuta.exe --self-test` | 为每种样式生成一个图标并写入报告 |
 | `Transmuta.exe --generate --name App --original icon.png --style retro95-color --ico out.ico --png out.png` | 生成图标，不改动任务栏 |
-| `Transmuta.exe --uninstall [--silent] [--delete-data]` | 卸载已安装的副本 |
-| `Transmuta-Setup.exe --silent [--dir 路径] [--desktop] [--no-startup] [--no-launch] [--lang es\|en\|zh]` | 静默安装 |
+| `Transmuta.exe --scan` | 不打开窗口，扫描已安装的应用 |
+| `Transmuta.exe --install-startup` | 让监视器随 Windows 启动 |
+| `Transmuta-Setup.exe /VERYSILENT [/DIR=路径] [/MERGETASKS="desktopicon,!startup"]` | 静默安装（Inno Setup） |
+| `Transmuta.exe --uninstall [--silent] [--delete-data]` | 卸载用 0.5.x 版安装程序安装的副本 |
 
 </details>
 
@@ -164,8 +166,8 @@ python studio\build_release.py C:\输出\文件夹
 |---|---|
 | 界面 | Tkinter/ttk，自定义主题，支持 DPI 缩放和深色标题栏 |
 | 图像 | Pillow 和 NumPy：剪影提取、清晰度评分以及每个图标包的渲染器 |
-| Windows | 用 PowerShell 清点应用并编辑 `.lnk` 快捷方式；用 `ctypes` 实现托盘、主题和强调色 |
-| 打包 | PyInstaller（文件夹和单文件）以及自制的按用户安装程序 |
+| Windows | 通过 `ctypes`（`winnative.py`）调用 Windows API 处理 `.lnk` 快捷方式、图标、进程、托盘、主题和强调色；PowerShell 仅用于清点已安装的应用 |
+| 打包 | PyInstaller（文件夹和单文件）以及基于 Inno Setup 的按用户安装程序 |
 | 语言 | `studio/i18n.py` 和 `studio/translations.py`：文本以西班牙语编写，按键翻译 |
 
 <details>
@@ -184,10 +186,12 @@ Transmuta/
 │   ├── watcher.py, tray.py ← 后台监视器和托盘图标
 │   ├── i18n.py, translations.py
 │   ├── updates.py          ← 更新功能的预留位置
+│   ├── winnative.py        ← 通过 Windows API 处理快捷方式、图标和进程
 │   ├── installer.py, setup_support.py, build_release.py
+│   ├── setup/              ← 安装程序脚本（Inno Setup）
 │   ├── styles/             ← 每个变体一个 JSON
 │   ├── palettes/           ← Omnia 和 Odysseus 主题
-│   ├── scripts/            ← PowerShell
+│   ├── scripts/            ← PowerShell（应用清单）
 │   └── assets/
 ├── tools/                  ← README 动画和展示图的生成脚本
 └── docs/img/
@@ -204,7 +208,7 @@ Transmuta/
   Windows 10 线条图标（线条）、vinceliuice 的 [Tela](https://github.com/vinceliuice/Tela-icon-theme)（Tela）、
   Nothing 的点阵图标（点阵）以及 Windows 8/10 的 Metro 磁贴。没有任何图标包复制它们的图标：
   Transmuta 根据每个应用的剪影重新绘制。
-- **库：** [Pillow](https://python-pillow.org)、[NumPy](https://numpy.org) 和 [PyInstaller](https://pyinstaller.org)。
+- **库：** [Pillow](https://python-pillow.org)、[NumPy](https://numpy.org)、[PyInstaller](https://pyinstaller.org) 和 [Inno Setup](https://jrsoftware.org/isinfo.php)。
 - README 中的横幅和展示图使用 DejaVu Sans 字体（Windows 上为 Segoe UI Symbol）中的符号，由 [`tools/`](tools) 生成。
 
 ## 作者

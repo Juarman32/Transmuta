@@ -187,10 +187,21 @@ def uninstall(silent: bool = False, keep_data: bool | None = None) -> int:
     elif keep_data is False:
         delete_data = True
 
-    # Para el watcher de esta instalación (y solo de esta) y cierra sus procesos.
+    prepare_uninstall(install_dir, delete_data)
+    unregister_uninstall()
+    if not silent:
+        _message(_("Transmuta se ha desinstalado.")
+                 + ("" if delete_data else "\n" + _("Tus ajustes siguen en {path}.", path=user_data_dir())))
+    schedule_folder_removal(install_dir)
+    return 0
+
+
+def prepare_uninstall(install_dir: Path, delete_data: bool = False, remove_links: bool = True) -> None:
+    """Lo que hay que hacer antes de quitar los archivos (lo usan este desinstalador y el de Inno Setup):
+    parar el watcher de esta instalación (y solo de esta), cerrar sus procesos, quitar sus accesos y,
+    si se pide, devolver los iconos originales a la barra y borrar los ajustes."""
     request_watcher_stop(install_dir)
     stop_processes_in(install_dir, exclude_pid=os.getpid())
-
     if delete_data:
         try:
             from engine import pinned_links, custom_icon, restore_original
@@ -203,14 +214,8 @@ def uninstall(silent: bool = False, keep_data: bool | None = None) -> int:
         except Exception:
             pass
         shutil.rmtree(user_data_dir(), ignore_errors=True)
-
-    remove_own_links(install_dir)
-    unregister_uninstall()
-    if not silent:
-        _message(_("Transmuta se ha desinstalado.")
-                 + ("" if delete_data else "\n" + _("Tus ajustes siguen en {path}.", path=user_data_dir())))
-    schedule_folder_removal(install_dir)
-    return 0
+    if remove_links:  # Inno Setup quita él mismo los accesos que creó
+        remove_own_links(install_dir)
 
 
 def _ask(title: str, text: str) -> bool:

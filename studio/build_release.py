@@ -191,7 +191,7 @@ Autor / Author / 作者: Juarman · con / with / 协作：Claude (Anthropic)
 """
 
 
-SOURCE_FILES = ("styles/*.json", "palettes/*.json", "scripts/*.ps1", "assets/*")
+SOURCE_FILES = ("styles/*.json", "palettes/*.json", "scripts/*.ps1", "assets/*", "setup/*.iss")
 SOURCE_SKIP = {"build.py"}  # build de desarrollo con rutas de este equipo
 
 
@@ -270,6 +270,85 @@ def export_source(target: Path) -> None:
             print(f"   cambiado: {name}", flush=True)
 
 
+# ---------------------------------------------------------------------- Inno Setup
+ISCC_CANDIDATES = [
+    Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 7" / "ISCC.exe",
+    Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 6" / "ISCC.exe",
+    Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Inno Setup 7" / "ISCC.exe",
+    Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Inno Setup 6" / "ISCC.exe",
+    Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Inno Setup 7" / "ISCC.exe",
+    Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Inno Setup 6" / "ISCC.exe",
+]
+# Inno Setup 6: traducción no oficial (rama is6). A partir de Inno Setup 7 ya viene incluida.
+CHINESE_ISL_URLS = (
+    "https://raw.githubusercontent.com/jrsoftware/issrc/is6/Files/Languages/Unofficial/ChineseSimplified.isl",
+    "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/ChineseSimplified.isl",
+)
+
+
+def find_iscc() -> Path | None:
+    """Compilador de Inno Setup (variable TRANSMUTA_ISCC, PATH o carpetas de instalación habituales)."""
+    explicit = os.environ.get("TRANSMUTA_ISCC")
+    if explicit and Path(explicit).is_file():
+        return Path(explicit)
+    found = shutil.which("ISCC") or shutil.which("iscc")
+    if found:
+        return Path(found)
+    try:
+        import winreg
+
+        for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            for name in ("Inno Setup 7_is1", "Inno Setup 6_is1"):
+                for view in (0, getattr(winreg, "KEY_WOW64_32KEY", 0)):
+                    try:
+                        with winreg.OpenKey(hive, rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{name}", 0,
+                                            winreg.KEY_READ | view) as key:
+                            ISCC_CANDIDATES.insert(0, Path(winreg.QueryValueEx(key, "InstallLocation")[0]) / "ISCC.exe")
+                    except OSError:
+                        continue
+    except ImportError:
+        pass
+    return next((path for path in ISCC_CANDIDATES if path.is_file()), None)
+
+
+def chinese_isl(iscc: Path) -> Path | None:
+    """Traducción china del instalador: la de Inno Setup si la trae (versión 7); si no, la no oficial
+    de su repositorio, descargada una vez. Sin ella el instalador sale en inglés y español."""
+    bundled = iscc.parent / "Languages" / "ChineseSimplified.isl"
+    if bundled.is_file():
+        return bundled
+    cache = WORK.parent / "ChineseSimplified.isl"
+    if cache.is_file():
+        return cache
+    import urllib.request
+
+    problems = []
+    for url in CHINESE_ISL_URLS:
+        try:
+            with urllib.request.urlopen(url, timeout=30) as response:
+                data = response.read()
+            if b"[LangOptions]" not in data:
+                raise ValueError("no parece un archivo de idioma de Inno Setup")
+            cache.write_bytes(data)
+            return cache
+        except Exception as exc:  # noqa: BLE001
+            problems.append(str(exc))
+    print(f"AVISO: sin traducción china del instalador ({'; '.join(problems)})", flush=True)
+    return None
+
+
+def inno_setup(iscc: Path, onedir: Path, test: bool = False) -> Path:
+    output = WORK / "inno"
+    command = [iscc, "/Q", f"/DAppVersion={VERSION}", f"/DSourceDir={onedir}", f"/DOutputDir={output}", f"/DIconFile={ICON}"]
+    chinese = chinese_isl(iscc)
+    if chinese:
+        command.append(f"/DChineseIsl={chinese}")
+    if test:
+        command.append("/DTest")
+    run(command + [STUDIO / "setup" / "Transmuta.iss"])
+    return output / ("Transmuta-Setup-prueba.exe" if test else "Transmuta-Setup.exe")
+
+
 def main() -> None:
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(r"D:\Transmuta")
     print(f"Transmuta {VERSION} -> {out}", flush=True)
@@ -285,15 +364,26 @@ def main() -> None:
         raise SystemExit(f"El build contiene datos personales: {leaks[:5]}")
     # 2. Ejecutable único
     pyinstaller("Transmuta", STUDIO / "app.py", "onefile", WORK / "onefile")
-    # 3. Instalador con la carpeta dentro
-    payload = WORK / "payload.zip"
-    zip_folder(onedir, payload, "Transmuta")
-    info = WORK / "payload_info.json"
-    info.write_text(json.dumps({"version": VERSION}), encoding="utf-8")
-    pyinstaller("Transmuta-Setup", STUDIO / "installer.py", "onefile", WORK / "setup",
-                extra=["--add-data", f"{payload};.", "--add-data", f"{info};.",
-                       "--exclude-module", "PIL", "--exclude-module", "numpy"],
-                data_dirs=("assets",), description="Instalador de Transmuta", original="Transmuta-Setup.exe")
+    # 3. Instalador: Inno Setup (estándar, el que menos sospechas despierta en los antivirus). Sin él,
+    #    el instalador propio de antes (un exe de PyInstaller con la carpeta dentro).
+    iscc = find_iscc()
+    if iscc:
+        print(f"Inno Setup: {iscc}", flush=True)
+        setup_built = inno_setup(iscc, onedir)
+        test_setup = inno_setup(iscc, onedir, test=True)
+        print(f"SETUP_PRUEBA={test_setup}", flush=True)
+    else:
+        print("AVISO: no se encontró Inno Setup; se usa el instalador propio", flush=True)
+        payload = WORK / "payload.zip"
+        zip_folder(onedir, payload, "Transmuta")
+        info = WORK / "payload_info.json"
+        info.write_text(json.dumps({"version": VERSION}), encoding="utf-8")
+        pyinstaller("Transmuta-Setup", STUDIO / "installer.py", "onefile", WORK / "setup",
+                    extra=["--add-data", f"{payload};.", "--add-data", f"{info};.",
+                           "--exclude-module", "PIL", "--exclude-module", "numpy"],
+                    data_dirs=("assets",), description="Instalador de Transmuta", original="Transmuta-Setup.exe")
+        setup_built = WORK / "setup" / "Transmuta-Setup.exe"
+    print(f"SETUP_TIPO={'inno' if iscc else 'propio'}", flush=True)
 
     # 4. Montaje de la carpeta de publicación
     out.mkdir(parents=True, exist_ok=True)
@@ -301,7 +391,7 @@ def main() -> None:
     single_exe = out / f"Transmuta-{VERSION}.exe"
     portable_zip = out / f"Transmuta-{VERSION}-Portable.zip"
     portable_dir = out / "Portable" / "Transmuta"
-    shutil.copy2(WORK / "setup" / "Transmuta-Setup.exe", setup_exe)
+    shutil.copy2(setup_built, setup_exe)
     shutil.copy2(WORK / "onefile" / "Transmuta.exe", single_exe)
     if portable_dir.exists():
         if not (portable_dir / "Transmuta.exe").is_file():

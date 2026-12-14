@@ -4,7 +4,7 @@
 
 **Turns the apps pinned to your Windows taskbar into one consistent icon pack.**
 
-![Version](https://img.shields.io/badge/version-0.6.0-f10030?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.6.1-f10030?style=flat-square)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4?style=flat-square&logo=windows&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776ab?style=flat-square&logo=python&logoColor=white)
 ![Languages](https://img.shields.io/badge/languages-ES%20%C2%B7%20EN%20%C2%B7%20%E4%B8%AD%E6%96%87-555555?style=flat-square)
@@ -158,7 +158,7 @@ delete it, your pins go back to their original icons.
 
 ## Building from source
 
-**Requirements:** Windows 10/11, Python 3.12 or later.
+**Requirements:** Windows 10/11, Python 3.12 or later. For the installer, [Inno Setup](https://jrsoftware.org/isinfo.php) 6 or later (without it, `build_release.py` builds the custom installer from earlier versions).
 
 ```powershell
 pip install -r requirements.txt
@@ -180,8 +180,10 @@ personal data (inventory, extracted icons, settings) inside the build.
 | `Transmuta.exe --watch` | Starts the watcher with no window (what start with Windows uses) |
 | `Transmuta.exe --self-test` | Renders one icon per style and writes a report |
 | `Transmuta.exe --generate --name App --original icon.png --style retro95-color --ico out.ico --png out.png` | Generates an icon without touching the taskbar |
-| `Transmuta.exe --uninstall [--silent] [--delete-data]` | Uninstalls the installed copy |
-| `Transmuta-Setup.exe --silent [--dir PATH] [--desktop] [--no-startup] [--no-launch] [--lang es\|en\|zh]` | Unattended install |
+| `Transmuta.exe --scan` | Scans the installed apps without opening the window |
+| `Transmuta.exe --install-startup` | Makes the watcher start with Windows |
+| `Transmuta-Setup.exe /VERYSILENT [/DIR=PATH] [/MERGETASKS="desktopicon,!startup"]` | Unattended install (Inno Setup) |
+| `Transmuta.exe --uninstall [--silent] [--delete-data]` | Uninstalls a copy installed with the 0.5.x installer |
 
 </details>
 
@@ -191,8 +193,8 @@ personal data (inventory, extracted icons, settings) inside the build.
 |---|---|
 | Interface | Tkinter/ttk with a custom theme, DPI-aware, with a dark title bar |
 | Imaging | Pillow and NumPy: silhouette extraction, legibility scoring and a renderer per pack |
-| Windows | PowerShell to inventory apps and edit `.lnk` shortcuts; `ctypes` for the tray, theme and accent color |
-| Packaging | PyInstaller (folder and single file) and a custom per-user installer |
+| Windows | Windows APIs through `ctypes` (`winnative.py`) for `.lnk` shortcuts, icons, processes, the tray, theme and accent color; PowerShell only to inventory installed apps |
+| Packaging | PyInstaller (folder and single file) and a per-user Inno Setup installer |
 | Languages | `studio/i18n.py` and `studio/translations.py`: text is written in Spanish and translated by key |
 
 <details>
@@ -211,10 +213,12 @@ Transmuta/
 │   ├── watcher.py, tray.py ← Background watcher and tray icon
 │   ├── i18n.py, translations.py
 │   ├── updates.py          ← Placeholder for updates
+│   ├── winnative.py        ← Shortcuts, icons and processes through the Windows APIs
 │   ├── installer.py, setup_support.py, build_release.py
+│   ├── setup/              ← Installer script (Inno Setup)
 │   ├── styles/             ← One JSON per variant
 │   ├── palettes/           ← Omnia and Odysseus themes
-│   ├── scripts/            ← PowerShell
+│   ├── scripts/            ← PowerShell (app inventory)
 │   └── assets/
 ├── tools/                  ← Generators for the README animation and showcase
 └── docs/img/
@@ -235,8 +239,8 @@ Transmuta/
   [Tela](https://github.com/vinceliuice/Tela-icon-theme) by vinceliuice (Tela),
   Nothing's dot icons (Dot Matrix) and the Windows 8/10 Metro tiles. No pack
   copies their icons: Transmuta draws them from each app's silhouette.
-- **Libraries:** [Pillow](https://python-pillow.org), [NumPy](https://numpy.org)
-  and [PyInstaller](https://pyinstaller.org).
+- **Libraries:** [Pillow](https://python-pillow.org), [NumPy](https://numpy.org),
+  [PyInstaller](https://pyinstaller.org) and [Inno Setup](https://jrsoftware.org/isinfo.php).
 - The README banner and showcase use symbols from the DejaVu Sans font (or
   Segoe UI Symbol on Windows) and are generated with [`tools/`](tools).
 

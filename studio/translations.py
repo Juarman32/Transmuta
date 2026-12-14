@@ -550,4 +550,6 @@ CATALOG: dict[str, tuple[str, str]] = {
         ('Auto picks the most legible silhouette at 32 px. Your choice stays when you move to another icon, so you can see how it looks on all of them; each app saves it when you apply it. An imported SVG/PNG belongs to its app only.', '“自动”会选择在 32 像素下最清晰的轮廓。切换到其他图标时会保留你的选择，方便查看在所有图标上的效果；应用时每个应用都会保存它。导入的 SVG/PNG 仅属于对应的应用。'),
     'La silueta «{mask}» también se usará en todos.':
         ('The “{mask}” silhouette will also be used on all of them.', '“{mask}”轮廓也将用于全部图标。'),
+    'Memoria del watcher: {mb} MB (funciona aunque cierres esta ventana)':
+        ('Watcher memory: {mb} MB (it keeps running if you close this window)', '监视器内存：{mb} MB（关闭此窗口后仍会运行）'),
 }

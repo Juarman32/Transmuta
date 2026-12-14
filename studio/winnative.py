@@ -37,6 +37,7 @@ if IS_WINDOWS:
     _user32.DestroyIcon.argtypes = (_HANDLE,)
     _gdi32.DeleteObject.argtypes = (_HANDLE,)
     _kernel32.OpenProcess.restype = _HANDLE
+    _kernel32.GetCurrentProcess.restype = _HANDLE
     _kernel32.OpenProcess.argtypes = (ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32)
     _kernel32.CloseHandle.argtypes = (_HANDLE,)
     _kernel32.TerminateProcess.argtypes = (_HANDLE, ctypes.c_uint)
@@ -480,6 +481,33 @@ def terminate(pid: int, wait_ms: int = 3000) -> bool:
         return ok
     finally:
         _kernel32.CloseHandle(handle)
+
+
+class _MEMORY_COUNTERS(ctypes.Structure):
+    _fields_ = [("cb", ctypes.c_uint32), ("PageFaultCount", ctypes.c_uint32), ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t), ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t), ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t), ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t)]
+
+
+def memory_mb(pid: int | None = None) -> float | None:
+    """Memoria en uso (conjunto de trabajo) del proceso, en MB."""
+    if not IS_WINDOWS:
+        return None
+    handle = _kernel32.GetCurrentProcess() if pid is None else _kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+    if not handle:
+        return None
+    try:
+        counters = _MEMORY_COUNTERS()
+        counters.cb = sizeof(counters)
+        _psapi.GetProcessMemoryInfo.argtypes = (c_void_p, POINTER(_MEMORY_COUNTERS), ctypes.c_uint32)
+        if not _psapi.GetProcessMemoryInfo(handle, byref(counters), counters.cb):
+            return None
+        return round(counters.WorkingSetSize / 1048576, 1)
+    finally:
+        if pid is not None:
+            _kernel32.CloseHandle(handle)
 
 
 def is_running(pid: int) -> bool:

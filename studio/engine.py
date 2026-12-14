@@ -12,7 +12,7 @@ import struct
 import subprocess
 import sys
 
-from PIL import Image, ImageDraw
+# PIL se importa solo donde se dibuja: el watcher no lo necesita y así ocupa menos memoria.
 
 from i18n import _
 from paths import app_executable, app_script, data_root, inside, legacy_root, resource_root, ensure_data_dirs
@@ -437,6 +437,8 @@ def resolved_colors(style: dict) -> dict:
 
 def render(mask: Image.Image, size: int, style: dict) -> Image.Image:
     """Compone una máscara con un estilo. Los packs distintos de Mono tienen su propio renderizador."""
+    from PIL import Image, ImageDraw
+
     renderer = style.get("renderer", "mono")
     if renderer != "mono":
         from renderers import RENDERERS
@@ -475,6 +477,8 @@ def render(mask: Image.Image, size: int, style: dict) -> Image.Image:
 
 
 def validate_ico(path: Path) -> None:
+    from PIL import Image
+
     with Image.open(path) as image:
         expected = {(size, size) for size in SIZES}
         if set(image.ico.sizes()) != expected:

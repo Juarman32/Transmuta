@@ -298,6 +298,16 @@ def _save_applied_key(key: str) -> None:
     path.write_text(json.dumps({"key": key, "time": datetime.now(timezone.utc).isoformat()}), encoding="utf-8")
 
 
+def _memory_mb() -> float | None:
+    """Memoria del watcher (conjunto de trabajo, MB) para mostrarla en la ventana."""
+    try:
+        import winnative
+
+        return winnative.memory_mb()
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def scan(stable: bool, pending: dict, failed: dict, apps: list[dict], tray=None, paused: bool = False) -> None:
     links = sorted(PINS.glob("*.lnk"))
     current = set(links)
@@ -371,6 +381,7 @@ def scan(stable: bool, pending: dict, failed: dict, apps: list[dict], tray=None,
         "style": style,
         "paused": paused,
         "executable": str(app_executable()),
+        "memory_mb": _memory_mb(),
     }, ensure_ascii=False, indent=2)
     # Escritura atómica: la GUI lee este archivo cada pocos segundos.
     temporary = root / "status.tmp"
