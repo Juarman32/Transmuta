@@ -6,17 +6,8 @@
 $ErrorActionPreference = 'Stop'
 trap { Write-Host ('ERROR_LINE=' + $_.InvocationInfo.ScriptLineNumber + ' :: ' + $_.InvocationInfo.Line.Trim()); Write-Host $_.ScriptStackTrace; break }
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-Add-Type -AssemblyName System.Drawing
-Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class InstalledIconNative {
-    [DllImport("User32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
-    public static extern uint PrivateExtractIcons(string file, int index, int cx, int cy, IntPtr[] icons, uint[] ids, uint count, uint flags);
-    [DllImport("User32.dll", SetLastError=true)]
-    public static extern bool DestroyIcon(IntPtr icon);
-}
-'@
+# Solo lista: no compila nada ni extrae iconos. Para cada app deja en IconTries las fuentes posibles
+# de su icono («ruta|índice», de mejor a peor) y Transmuta los extrae con las API de Windows.
 
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $OutRoot) { $OutRoot = Join-Path $root 'installed-apps' }
@@ -402,43 +393,6 @@ foreach ($entry in $entries) {
 $rank = @{ 'Taskbar' = 0; 'StartApps' = 1; 'Store' = 1; 'StartMenu-User' = 2; 'StartMenu-Common' = 2; 'Desktop' = 3; 'Steam' = 4; 'Epic' = 4; 'GOG' = 4; 'Ubisoft' = 4; 'Registry' = 5 }
 function Rank($entry) { if ($rank.ContainsKey($entry.Source)) { return $rank[$entry.Source] } return 6 }
 
-function Save-Png([System.Drawing.Image]$Image, [string]$Path) {
-    $size = 256
-    $bitmap = New-Object System.Drawing.Bitmap $size, $size
-    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-    $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-    $graphics.Clear([System.Drawing.Color]::Transparent)
-    $scale = [Math]::Min($size / $Image.Width, $size / $Image.Height)
-    $w = [int]($Image.Width * $scale); $h = [int]($Image.Height * $scale)
-    $graphics.DrawImage($Image, [int](($size - $w) / 2), [int](($size - $h) / 2), $w, $h)
-    $graphics.Dispose()
-    $bitmap.Save($Path, [Drawing.Imaging.ImageFormat]::Png)
-    $bitmap.Dispose()
-}
-
-function Save-FileIcon([string]$File, [int]$Index, [string]$Png) {
-    if (-not $File -or -not (Test-Path -LiteralPath $File -PathType Leaf)) { return $false }
-    if ($File -match '(?i)\.(png|jpg|jpeg)$') {
-        $image = [System.Drawing.Image]::FromFile($File)
-        try { Save-Png $image $Png } finally { $image.Dispose() }
-        return $true
-    }
-    $handles = New-Object 'System.IntPtr[]' 1
-    $ids = New-Object 'System.UInt32[]' 1
-    $count = [InstalledIconNative]::PrivateExtractIcons($File, $Index, 256, 256, $handles, $ids, 1, 0)
-    if ($count -lt 1 -or $handles[0] -eq [IntPtr]::Zero) { return $false }
-    try {
-        $icon = [Drawing.Icon]::FromHandle($handles[0])
-        $bitmap = $icon.ToBitmap()
-        $bitmap.Save($Png, [Drawing.Imaging.ImageFormat]::Png)
-        $bitmap.Dispose()
-        $icon.Dispose()
-    } finally {
-        [void][InstalledIconNative]::DestroyIcon($handles[0])
-    }
-    return $true
-}
-
 function Find-StoreLogo([string]$Logo) {
     # Los logos de la Store tienen variantes: targetsize-256_altform-unplated (sin placa) es la mejor.
     if (-not $Logo) { return '' }
@@ -484,16 +438,12 @@ foreach ($group in $ordered) {
     $id = ('{0:D3}-{1}' -f $index, $safe)
     $png = Join-Path $originalDir ($id + '.png')
     $exe = ($members | Where-Object Exe | Select-Object -First 1).Exe
-    $status = 'NO_ICON'
-    $tries = New-Object System.Collections.Generic.List[object]
+    $status = 'PENDING'
+    $tries = New-Object System.Collections.Generic.List[string]
     $logo = ($members | Where-Object Logo | Select-Object -First 1).Logo
-    if ($logo) { $tries.Add(@((Find-StoreLogo $logo), 0)) }
-    foreach ($member in ($members | Where-Object Icon)) { $tries.Add(@($member.Icon, $member.IconIndex)) }
-    if ($exe) { $tries.Add(@($exe, 0)) }
-    foreach ($try in $tries) {
-        try { if (Save-FileIcon $try[0] $try[1] $png) { $status = 'OK'; break } } catch { }
-    }
-    if ($status -ne 'OK') { $png = '' }
+    if ($logo) { $best = Find-StoreLogo $logo; if ($best) { $tries.Add($best + '|0') } }
+    foreach ($member in ($members | Where-Object Icon)) { $tries.Add([string]$member.Icon + '|' + [int]$member.IconIndex) }
+    if ($exe) { $tries.Add([string]$exe + '|0') }
     $kinds = @($members.Kind | Where-Object { $_ -ne 'app' })
     $kind = 'app'
     if ($kinds.Count -gt 0) { $kind = $kinds[0] }
@@ -510,6 +460,7 @@ foreach ($group in $ordered) {
     $record['Shortcuts'] = [string[]]@($members | ForEach-Object { [string]$_.Shortcut } | Where-Object { $_ } | Sort-Object -Unique)
     $record['OriginalPng'] = [string]$png
     $record['IconStatus'] = [string]$status
+    $record['IconTries'] = [string[]]@($tries | Where-Object { $_ } | Select-Object -Unique)
     $apps.Add($record)
 }
 Add-Type -AssemblyName System.Web.Extensions
@@ -519,6 +470,4 @@ $serializer.MaxJsonLength = [int]::MaxValue
 Write-Host "INSTALLED_APPS=$($apps.Count)"
 Write-Host "GAMES=$(@($apps | Where-Object { $_['Kind'] -eq 'game' }).Count)"
 Write-Host "STORE=$(@($apps | Where-Object { $_['Kind'] -eq 'store' }).Count)"
-Write-Host "ICONS_EXTRACTED=$(@($apps | Where-Object { $_['IconStatus'] -eq 'OK' }).Count)"
-Write-Host "NO_ICON=$(@($apps | Where-Object { $_['IconStatus'] -ne 'OK' }).Count)"
 foreach ($warning in $warnings) { Write-Host "WARNING=$warning" }

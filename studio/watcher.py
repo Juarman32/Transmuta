@@ -244,15 +244,16 @@ class restyle_lock:
                 pass
 
 
-def restyle_all(style: str, progress=None) -> dict:
-    """Aplica un estilo a todos los anclajes no excluidos. `progress(i, total, nombre)` es opcional."""
+def restyle_all(style: str, progress=None, force: bool = False) -> dict:
+    """Aplica un estilo a todos los anclajes no excluidos. `progress(i, total, nombre)` es opcional.
+    Con `force` se rehacen también los que ya tienen ese estilo (p. ej. si cambió la silueta)."""
     ensure_data_dirs()
     with restyle_lock():
         heal_originals()
-        return _restyle_all(style, progress)
+        return _restyle_all(style, progress, force)
 
 
-def _restyle_all(style: str, progress=None) -> dict:
+def _restyle_all(style: str, progress=None, force: bool = False) -> dict:
     apps = load_apps()
     config = read_config()
     key = cache_key(style)
@@ -262,7 +263,7 @@ def _restyle_all(style: str, progress=None) -> dict:
         if progress:
             progress(index, len(links), link.stem)
         current = custom_icon(link)
-        if current is not None and current.parent.name == key and current.parent.parent.name == "cache":
+        if not force and current is not None and current.parent.name == key and current.parent.parent.name == "cache":
             done.append(link.stem)
             continue
         try:

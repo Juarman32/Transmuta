@@ -336,6 +336,8 @@ def load_apps() -> list[dict]:
 
 
 def run_ps(script: str, *arguments: str, timeout: int = 180) -> subprocess.CompletedProcess:
+    """Solo para el escaneo de aplicaciones (Get-StartApps no tiene equivalente directo). El resto
+    de operaciones con Windows van por winnative, sin PowerShell."""
     script_path = Path(script)
     full_path = script_path if script_path.is_absolute() else resource_root() / "scripts" / script
     return subprocess.run(
@@ -349,10 +351,9 @@ def run_ps(script: str, *arguments: str, timeout: int = 180) -> subprocess.Compl
 
 
 def resolve_shortcut(link: Path) -> dict:
-    result = run_ps("resolve_shortcut.ps1", str(link))
-    if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or result.stdout.strip())
-    return json.loads(result.stdout)
+    import winnative
+
+    return winnative.read_shortcut(Path(link))
 
 
 def _path_or_none(value) -> Path | None:
@@ -419,10 +420,10 @@ def actual_exe(info: dict) -> Path | None:
     return target if target.is_file() else None
 
 
-def extract_icon(exe: Path, destination: Path) -> bool:
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    result = run_ps("extract_one_icon.ps1", str(exe), str(destination))
-    return result.returncode == 0 and destination.is_file()
+def extract_icon(exe: Path, destination: Path, index: int = 0) -> bool:
+    import winnative
+
+    return winnative.save_icon_png(Path(exe), Path(destination), index) and Path(destination).is_file()
 
 
 def resolved_colors(style: dict) -> dict:
@@ -534,18 +535,104 @@ def patch_lnk(original: Path, icon: Path, output: Path) -> None:
     output.write_bytes(patch_icon(original.read_bytes(), str(icon)))
 
 
+TASKBAND_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband"
+
+
+def backup_taskband(path: Path) -> None:
+    """Copia (informativa) del registro de anclajes de la barra, en JSON (antes se exportaba con una herramienta externa)."""
+    import base64
+
+    try:
+        import winreg
+    except ImportError:
+        return
+    values = {}
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, TASKBAND_KEY) as key:
+            index = 0
+            while True:
+                try:
+                    name, data, kind = winreg.EnumValue(key, index)
+                except OSError:
+                    break
+                index += 1
+                if isinstance(data, bytes):
+                    data = {"base64": base64.b64encode(data).decode("ascii")}
+                values[name] = {"type": kind, "data": data}
+    except OSError:
+        return
+    path.write_text(json.dumps(values, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+
+
+def _same_path(first: str, second: str) -> bool:
+    return os.path.normcase(os.path.expandvars(str(first or "")).strip()) == os.path.normcase(os.path.expandvars(str(second or "")).strip())
+
+
+def _check_patched_link(path: Path, manifest: dict) -> None:
+    """El acceso parcheado solo puede diferir del original en el icono."""
+    from winnative import read_shortcut
+
+    check = read_shortcut(path)
+    if not _same_path(check["Target"], manifest["Target"]):
+        original_icon = re.sub(r",\s*-?\d+$", "", str(manifest.get("OriginalIconLocation") or ""))
+        advertised = _same_path(check["Target"], manifest["Icon"]) and _same_path(manifest["Target"], original_icon)
+        if not advertised:
+            raise RuntimeError(f"TargetPath modificado en {path}")
+    for key in ("Arguments", "WorkingDirectory", "Description", "Hotkey", "WindowStyle", "AppUserModelID"):
+        if key in manifest and check.get(key) != manifest[key]:
+            raise RuntimeError(f"{key} modificado en {path}")
+    icon_path = re.sub(r",\s*-?\d+$", "", str(check["IconLocation"] or ""))
+    if not _same_path(icon_path, manifest["Icon"]):
+        raise RuntimeError(f"IconLocation incorrecto: {check['IconLocation']}")
+
+
 def apply_icon(link: Path, icon: Path) -> str:
-    result = run_ps(
-        "apply_studio_icon.ps1",
-        "-Link", str(link), "-Icon", str(icon), "-AppExe", str(app_executable()),
-        "-AppScript", str(app_script() or ""), "-DataRoot", str(data_root()),
-    )
-    if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or result.stdout.strip())
-    for line in result.stdout.splitlines():
-        if line.startswith("BACKUP_DIR="):
-            return line.split("=", 1)[1].strip()
-    return ""
+    """Cambia el icono de un acceso anclado. Guarda antes una copia (original.lnk + manifest.json),
+    prepara el acceso nuevo aparte, lo comprueba y solo entonces lo pone en su sitio."""
+    from winnative import read_shortcut
+
+    link, icon = Path(link), Path(icon)
+    if not link.is_file():
+        raise RuntimeError(f"Falta el acceso {link}")
+    if not icon.is_file():
+        raise RuntimeError(f"Falta el icono {icon}")
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "-", link.stem).strip("-") or "acceso"
+    root = data_root() / "backups" / "watcher"
+    backup = root / f"{datetime.now():%Y%m%d-%H%M%S}-{safe}"
+    suffix = 2
+    while backup.exists():
+        backup = root / f"{datetime.now():%Y%m%d-%H%M%S}-{safe}-{suffix}"
+        suffix += 1
+    backup.mkdir(parents=True)
+    raw = backup / "original.lnk"
+    candidate = backup / "candidate.lnk"
+    shutil.copy2(link, raw)
+    backup_taskband(backup / "taskband.json")
+    before = read_shortcut(link)
+    manifest = {
+        "Link": str(link),
+        "Icon": str(icon),
+        "OriginalIconLocation": before["IconLocation"],
+        "Target": before["Target"],
+        "Arguments": before["Arguments"],
+        "WorkingDirectory": before["WorkingDirectory"],
+        "Description": before["Description"],
+        "Hotkey": before["Hotkey"],
+        "WindowStyle": before["WindowStyle"],
+        "AppUserModelID": before["AppUserModelID"],
+    }
+    (backup / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    patch_lnk(raw, icon, candidate)
+    _check_patched_link(candidate, manifest)
+    try:
+        shutil.copy2(candidate, link)
+        _check_patched_link(link, manifest)
+    except Exception:
+        shutil.copy2(raw, link)
+        notify_shell()
+        raise
+    notify_shell(link)
+    return str(backup)
 
 
 def read_config() -> dict:
@@ -568,20 +655,126 @@ def read_config() -> dict:
 
 
 def mask_override(name: str, config: dict | None = None) -> str:
+    """Silueta de una app: la suya propia o, si no tiene, la elegida para toda la barra."""
     config = config or read_config()
-    return str(config.get("mask_overrides", {}).get(name, "") or "")
+    own = config.get("mask_overrides", {}).get(name)
+    return str(own if own is not None else config.get("mask_default", "") or "")
 
 
 def set_mask_override(name: str, method: str) -> dict:
     config = read_config()
     overrides = dict(config.get("mask_overrides", {}))
-    if method:
-        overrides[name] = method
+    if method or config.get("mask_default"):
+        overrides[name] = method  # "" = Auto explícito (distinto de «sin elegir» si hay silueta común)
     else:
         overrides.pop(name, None)
     config["mask_overrides"] = overrides
     write_config(config)
     return config
+
+
+def set_mask_for_all(method: str) -> dict:
+    """Silueta común para toda la barra. Quita las elecciones por app, salvo los símbolos propios
+    (SVG/PNG importados), que son de una app concreta."""
+    config = read_config()
+    config["mask_default"] = method
+    config["mask_overrides"] = {name: value for name, value in dict(config.get("mask_overrides", {})).items()
+                                if str(value).startswith("file:")}
+    write_config(config)
+    return config
+
+
+# ---------------------------------------------------------------------- historial (Revertir)
+SNAPSHOT_KEYS = ("style", "palette", "palette_mode", "follow_theme", "theme_styles", "mask_overrides", "mask_default", "excluded")
+SNAPSHOT_LIMIT = 15
+
+
+def history_dir() -> Path:
+    return data_root() / "history"
+
+
+def list_snapshots() -> list[Path]:
+    """Estados guardados de la barra, del más reciente al más antiguo."""
+    folder = history_dir()
+    if not folder.is_dir():
+        return []
+    return sorted((path for path in folder.iterdir() if (path / "snapshot.json").is_file()), reverse=True)
+
+
+def snapshot_info(path: Path) -> dict:
+    try:
+        return json.loads((path / "snapshot.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def take_snapshot(reason: str) -> Path | None:
+    """Guarda cómo está la barra ahora (accesos anclados, sus iconos y el estilo) para poder volver."""
+    links = pinned_links()
+    config = read_config()
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    folder = history_dir() / stamp
+    try:
+        (folder / "links").mkdir(parents=True)
+        (folder / "icons").mkdir()
+        items = []
+        for index, link in enumerate(links):
+            shutil.copy2(link, folder / "links" / link.name)
+            icon = custom_icon(link)
+            saved = ""
+            if icon is not None and icon.is_file():
+                saved = f"{index:03d}-{icon.name}"
+                shutil.copy2(icon, folder / "icons" / saved)
+            items.append({"name": link.name, "icon": str(icon) if icon else "", "saved_icon": saved})
+        data = {"time": datetime.now().isoformat(timespec="seconds"), "reason": reason, "links": items,
+                "config": {key: copy.deepcopy(config.get(key)) for key in SNAPSHOT_KEYS if key in config}}
+        (folder / "snapshot.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError:
+        shutil.rmtree(folder, ignore_errors=True)
+        return None
+    for old in list_snapshots()[SNAPSHOT_LIMIT:]:
+        shutil.rmtree(old, ignore_errors=True)
+    return folder
+
+
+def restore_snapshot(folder: Path | None = None) -> dict:
+    """Vuelve al último estado guardado (o al indicado) y lo quita del historial."""
+    folder = folder or next(iter(list_snapshots()), None)
+    if folder is None:
+        raise RuntimeError(_("No hay ningún cambio que revertir"))
+    data = snapshot_info(folder)
+    if not data:
+        raise RuntimeError(_("No hay ningún cambio que revertir"))
+    restored, missing = [], []
+    for item in data.get("links", []):
+        saved_link = folder / "links" / item["name"]
+        current = PINS / item["name"]
+        if not current.is_file():
+            missing.append(Path(item["name"]).stem)  # ya no está anclado: no se vuelve a anclar
+            continue
+        icon = Path(item["icon"]) if item.get("icon") else None
+        if icon is not None and not icon.is_file() and item.get("saved_icon"):
+            icon.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(folder / "icons" / item["saved_icon"], icon)
+        if saved_link.is_file() and saved_link.read_bytes() != current.read_bytes():
+            shutil.copy2(saved_link, current)
+            restored.append(current.stem)
+    config = read_config()
+    for key in SNAPSHOT_KEYS:
+        if key in data.get("config", {}):
+            config[key] = data["config"][key]
+        elif key == "mask_default":
+            config.pop(key, None)
+    write_config(config)
+    try:
+        import watcher
+
+        watcher._save_applied_key(cache_key(effective_style(config)))  # que el watcher no lo vuelva a cambiar
+    except Exception:  # noqa: BLE001
+        pass
+    shutil.rmtree(folder, ignore_errors=True)
+    notify_shell()
+    return {"time": data.get("time", ""), "reason": data.get("reason", ""), "restored": restored, "missing": missing}
 
 
 def write_config(config: dict) -> None:
@@ -813,12 +1006,121 @@ def create_store_shortcut(link: Path, app_id: str, icon: Path, description: str)
     link.parent.mkdir(parents=True, exist_ok=True)
     if link.exists():
         link.unlink()  # se rehace entero (p. ej. uno de la 0.5.2, que llevaba el identificador de la app)
+    import winnative
+
+    if not Path(icon).is_file():
+        raise RuntimeError(f"Falta el icono {icon}")
     target, arguments = store_launch_command(app_id)
-    result = run_ps("create_store_pin.ps1", "-Link", str(link), "-Target", target, "-Arguments", arguments,
-                    "-PinId", store_pin_id(app_id), "-Icon", str(icon), "-Description", description)
-    if result.returncode != 0 or not link.is_file():
-        raise RuntimeError(result.stderr.strip() or result.stdout.strip() or "create_store_pin")
+    return winnative.write_shortcut(link, target, arguments, icon=(str(icon), 0), description=description,
+                                    app_id=store_pin_id(app_id))
+
+
+# ---------------------------------------------------------------------- escaneo, watcher e inicio
+def scan_inventory(output: Path) -> list[dict]:
+    """Escanea las apps del equipo. PowerShell solo lista (Get-StartApps, registro, bibliotecas de
+    juegos); los iconos se extraen aquí, sin compilar nada."""
+    output = Path(output)
+    result = run_ps("inventory_installed_apps.ps1", "-OutRoot", str(output), timeout=300)
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or result.stdout.strip())
+    inventory = output / "inventory.json"
+    records = json.loads(inventory.read_text(encoding="utf-8-sig"))
+    if isinstance(records, dict):
+        records = [records]
+    for record in records:
+        png = Path(record.get("OriginalPng") or output / "originals" / f"{record['Id']}.png")
+        status = "NO_ICON"
+        for attempt in record.pop("IconTries", None) or []:
+            path, _sep, index = str(attempt).rpartition("|")
+            if not path:
+                path, index = str(attempt), "0"
+            try:
+                if extract_icon(Path(path), png, int(index or 0)):
+                    status = "OK"
+                    break
+            except (OSError, ValueError, RuntimeError):
+                continue
+        record["IconStatus"] = status
+        record["OriginalPng"] = str(png) if status == "OK" else ""
+    inventory.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
+    return load_apps()
+
+
+def watcher_status() -> dict:
+    try:
+        return json.loads((data_root() / "watcher" / "status.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _is_transmuta_process(path: Path | None) -> bool:
+    if path is None:
+        return False
+    name = path.name.lower()
+    if name in ("python.exe", "pythonw.exe"):
+        return True  # desde el código fuente
+    try:
+        return path.resolve() == app_executable().resolve() or name == "transmuta.exe"
+    except OSError:
+        return False
+
+
+def stop_watcher(wait: float = 6.0) -> str:
+    """Pide al watcher que pare (stop.flag; quita su icono de la bandeja). Si no responde, lo cierra,
+    pero solo si el proceso es de verdad Transmuta."""
+    import time
+    import winnative
+
+    pid = int(watcher_status().get("pid") or 0)
+    if not pid or not winnative.is_running(pid):
+        return "not-running"
+    flag = data_root() / "watcher" / "stop.flag"
+    flag.parent.mkdir(parents=True, exist_ok=True)
+    flag.write_text("stop", encoding="utf-8")
+    deadline = time.time() + wait
+    while time.time() < deadline:
+        time.sleep(0.2)
+        if not winnative.is_running(pid):
+            return "stopped"
+    if not _is_transmuta_process(winnative.process_path(pid)):
+        raise RuntimeError(_("No se pudo detener el watcher"))
+    winnative.terminate(pid)
+    return "terminated"
+
+
+def startup_dir() -> Path:
+    return Path(os.environ.get("APPDATA", "")) / r"Microsoft\Windows\Start Menu\Programs\Startup"
+
+
+def install_startup(executable: Path | None = None) -> Path:
+    """Acceso en la carpeta Inicio que arranca el watcher (minimizado, sin ventana)."""
+    import setup_support
+
+    folder = startup_dir()
+    keep = data_root() / "startup-backup"
+    old = folder / "TaskbarMono Watcher.lnk"  # versiones anteriores: no lanzar dos watchers
+    if old.is_file():
+        keep.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(old), str(keep / old.name))
+    link = setup_support.startup_link()
+    if link.is_file():
+        keep.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(link, keep / "Transmuta Watcher.previous.lnk")
+    setup_support.create_shortcut(link, Path(executable or app_executable()), "--watch",
+                                  _("Transmuta: aplica el pack elegido a los nuevos anclajes"), minimized=True)
     return link
+
+
+def disable_startup() -> list[str]:
+    disabled = data_root() / "disabled"
+    moved = []
+    for name in ("Transmuta Watcher.lnk", "TaskbarMono Watcher.lnk"):
+        link = startup_dir() / name
+        if link.is_file():
+            disabled.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(link), str(disabled / name))
+            moved.append(name)
+    return moved
 
 
 def _backup_dirs() -> list[Path]:

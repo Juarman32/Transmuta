@@ -43,8 +43,42 @@ def pe_subsystem(path: Path) -> int:
     return struct.unpack_from("<H", data, offset + 24 + 68)[0]
 
 
-def pyinstaller(name: str, script: Path, mode: str, dist: Path, extra: list | None = None, data_dirs=DATA_DIRS) -> None:
-    command = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", f"--{mode}",
+def version_file(description: str, original: str) -> Path:
+    """Recurso de versión del .exe (empresa, producto, versión…). Un ejecutable sin él es una de las
+    señales que los antivirus puntúan como sospechosas."""
+    from datetime import date
+
+    numbers = [int(part) for part in re.findall(r"\d+", VERSION)[:4]]
+    numbers += [0] * (4 - len(numbers))
+    text = f"""VSVersionInfo(
+  ffi=FixedFileInfo(filevers={tuple(numbers)}, prodvers={tuple(numbers)}, mask=0x3f, flags=0x0, OS=0x40004,
+                    fileType=0x1, subtype=0x0, date=(0, 0)),
+  kids=[
+    StringFileInfo([StringTable('040904B0', [
+      StringStruct('CompanyName', 'Juarman'),
+      StringStruct('FileDescription', {description!r}),
+      StringStruct('FileVersion', {VERSION!r}),
+      StringStruct('InternalName', 'Transmuta'),
+      StringStruct('LegalCopyright', 'Copyright (c) {date.today().year} Juarman'),
+      StringStruct('OriginalFilename', {original!r}),
+      StringStruct('ProductName', 'Transmuta'),
+      StringStruct('ProductVersion', {VERSION!r}),
+      StringStruct('Comments', 'https://github.com/Juarman32/Transmuta')])]),
+    VarFileInfo([VarStruct('Translation', [1033, 1200])])
+  ]
+)
+"""
+    path = WORK / f"version-{original}.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def pyinstaller(name: str, script: Path, mode: str, dist: Path, extra: list | None = None, data_dirs=DATA_DIRS,
+                description: str = "Transmuta", original: str = "Transmuta.exe") -> None:
+    # --noupx: un ejecutable comprimido con UPX se parece a uno empaquetado para ocultarse.
+    command = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", f"--{mode}", "--noupx",
+               "--version-file", version_file(description, original),
                "--name", name, "--icon", ICON, "--paths", STUDIO,
                "--exclude-module", "scipy", "--exclude-module", "matplotlib",
                "--distpath", dist, "--workpath", WORK / f"build-{name}-{mode}", "--specpath", WORK / "spec"]
@@ -192,8 +226,9 @@ def _bump_badge(readme: Path) -> bool:
 def export_source(target: Path) -> None:
     """Carpeta lista para subir a GitHub: README en tres idiomas, código y recursos, sin datos personales.
 
-    Si la carpeta ya es un repositorio git, se actualiza en su sitio: no se borra nada (ni .git ni
-    archivos que el autor haya añadido) y README/LICENSE no se sobrescriben."""
+    Si la carpeta ya es un repositorio git, se actualiza en su sitio: no se toca .git ni lo que haya
+    añadido el autor, README/LICENSE no se sobrescriben y solo se quitan los .py/.ps1 de studio/ que
+    el programa ya no usa."""
     repo = STUDIO.parent / "repo"
     if not (repo / "README.md").is_file():
         print("AVISO: no hay carpeta repo con el README; no se exporta el código", flush=True)
@@ -215,6 +250,15 @@ def export_source(target: Path) -> None:
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
         changed.append(relative.as_posix())
+    if in_git:
+        # Archivos que ya no forman parte del programa (p. ej. scripts de PowerShell sustituidos):
+        # solo dentro de studio/ y solo .py y .ps1, para no tocar nada que haya añadido el autor.
+        published = {relative.as_posix() for _source, relative in _source_files()}
+        for stale in sorted(list((target / "studio").glob("*.py")) + list((target / "studio" / "scripts").glob("*.ps1"))):
+            relative = stale.relative_to(target).as_posix()
+            if relative not in published:
+                stale.unlink()
+                changed.append(relative + " (borrado)")
     personal = [p for p in target.rglob("*") if ".git" not in p.parts and (p.name in ("inventory.json", "config.json", "INFORME.json")
                 or p.parent.name in ("originals", "icons", "data"))]
     if personal:
@@ -249,7 +293,7 @@ def main() -> None:
     pyinstaller("Transmuta-Setup", STUDIO / "installer.py", "onefile", WORK / "setup",
                 extra=["--add-data", f"{payload};.", "--add-data", f"{info};.",
                        "--exclude-module", "PIL", "--exclude-module", "numpy"],
-                data_dirs=("assets",))
+                data_dirs=("assets",), description="Instalador de Transmuta", original="Transmuta-Setup.exe")
 
     # 4. Montaje de la carpeta de publicación
     out.mkdir(parents=True, exist_ok=True)

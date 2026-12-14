@@ -48,9 +48,18 @@ from engine import (
     refresh_icon_cache,
     render,
     restore_original,
-    run_ps,
+    disable_startup,
+    install_startup,
+    scan_inventory,
+    stop_watcher,
     set_excluded,
+    list_snapshots,
+    mask_override,
+    restore_snapshot,
+    set_mask_for_all,
     set_mask_override,
+    snapshot_info,
+    take_snapshot,
     store_pinned,
     taskband_text,
     update_config,
@@ -201,6 +210,10 @@ class StudioGUI:
         self.preview_palette = palette if palette in self.palette_by_id else ""
         self.palette_mode = self.config.get("preview_palette_mode", self.config.get("palette_mode", "auto"))
         self.pack_last_variant: dict[str, str] = {}
+        # Silueta elegida en la galería: se mantiene al pasar a otro icono (como el pack y la paleta),
+        # para ver cómo queda en todos. None = cada app con la suya.
+        sticky = self.config.get("preview_mask")
+        self.sticky_mask: str | None = sticky if isinstance(sticky, str) and not sticky.startswith("file:") else None
         saved_app = self.config.get("app")
         self.current_id = saved_app if saved_app in self.app_by_id else (self.apps[0]["Id"] if self.apps else "")
 
@@ -305,10 +318,21 @@ class StudioGUI:
         return next(pack for pack in self.packs if pack["id"] == pack_id)
 
     def current_override(self) -> str:
+        """Silueta que se está mirando: la última elegida en la galería (se arrastra de un icono a otro);
+        si no se ha elegido ninguna, la guardada para la app. Un símbolo importado (SVG/PNG) es solo de
+        su app y siempre se respeta."""
         app = self.current_app()
         if not app:
             return ""
-        return str(self.config.get("mask_overrides", {}).get(app["Name"], "") or "")
+        own = mask_override(app["Name"], self.config)
+        if self.sticky_mask is not None and not own.startswith("file:"):
+            return self.sticky_mask
+        return own
+
+    def commit_override(self, app: dict, override: str) -> None:
+        """Guarda para la app la silueta con la que se aplica (la usa también el watcher)."""
+        if not override.startswith("file:") and override != mask_override(app["Name"], self.config):
+            self.config = set_mask_override(app["Name"], override)
 
     def tooltip(self, widget, text: str):
         Tooltip(widget, text, self.s)
@@ -552,6 +576,17 @@ class StudioGUI:
             row += 1
             return widget
 
+        self.section(rail, _("Toda la barra"), row=row, pady=(0, px(6))); row += 1
+        self.restyle_button = place(ttk.Button(rail, text=_("Aplicar este estilo a todos"), style="Hero.TButton",
+                                               command=self.restyle_all), sticky="ew")
+        self.tooltip(self.restyle_button, _("Aplica el pack, la paleta y la silueta que estás viendo a todos los anclajes no excluidos (Ctrl+Mayús+Intro)."))
+        self.revert_button = place(ttk.Button(rail, text="↶  " + _("Revertir al estado anterior"), command=self.revert_last),
+                                   sticky="ew", pady=(px(6), 0))
+        self.tooltip(self.revert_button, _("Deshace el último cambio en la barra (aplicar, aplicar a todos o restaurar) (Ctrl+Z)."))
+        self.bar_style_label = place(ttk.Label(rail, text="", style="PanelMuted.TLabel", wraplength=wrap, justify="left"),
+                                     sticky="w", pady=(px(8), 0))
+
+        rule()
         self.section(rail, _("Este anclaje"), row=row, pady=(0, px(8))); row += 1
         self.apply_button = place(ttk.Button(rail, text=_("Aplicar a la barra"), style="Accent.TButton", command=self.apply_selected), sticky="ew")
         self.tooltip(self.apply_button, _("Cambia el icono del acceso anclado (Ctrl+Intro). Siempre se guarda una copia del acceso."))
@@ -562,11 +597,8 @@ class StudioGUI:
         self.tooltip(self.export_button, "Ctrl+E")
 
         rule()
-        self.section(rail, _("Toda la barra"), row=row, pady=(0, px(6))); row += 1
-        self.bar_style_label = place(ttk.Label(rail, text="", style="PanelMuted.TLabel", wraplength=wrap, justify="left"), sticky="w")
-        self.restyle_button = place(ttk.Button(rail, text=_("Usar este estilo en todos"), command=self.restyle_all), sticky="ew", pady=(px(8), 0))
-        self.tooltip(self.restyle_button, _("Fija el estilo del watcher y lo aplica a todos los anclajes no excluidos."))
-        follow = place(ttk.Checkbutton(rail, text=_("Seguir el tema de Windows"), variable=self.follow_var, command=self.toggle_follow_theme), sticky="w", pady=(px(8), 0))
+        self.section(rail, _("Tema de Windows"), row=row, pady=(0, px(6))); row += 1
+        follow = place(ttk.Checkbutton(rail, text=_("Seguir el tema de Windows"), variable=self.follow_var, command=self.toggle_follow_theme), sticky="w")
         self.tooltip(follow, _("Con tema oscuro usa un estilo y con tema claro otro. El watcher cambia la barra solo cuando cambias el tema."))
         self.theme_frame = place(ttk.Frame(rail, style="Panel.TFrame"), sticky="ew", pady=(px(4), 0))
         self.theme_frame.columnconfigure(1, weight=1)
@@ -617,6 +649,8 @@ class StudioGUI:
         root.bind("<Control-f>", lambda _e: self.focus_search())
         root.bind("<Control-e>", lambda _e: self.export_icon())
         root.bind("<Control-Return>", lambda _e: self.apply_selected())
+        root.bind("<Control-Shift-Return>", lambda _e: self.restyle_all())
+        root.bind("<Control-z>", lambda _e: self.revert_last())
         root.bind("<F5>", lambda _e: self.refresh_pins())
         root.bind("<Control-comma>", lambda _e: self.open_options())
         for index in range(min(9, len(self.packs))):
@@ -841,6 +875,7 @@ class StudioGUI:
         enable(self.exclude_check, pinned)
         enable(self.export_button, app is not None)
         enable(self.restyle_button, True)
+        enable(self.revert_button, bool(list_snapshots()))
         enable(self.scan_button, True)
         enable(self.watcher_button, True)
         self.excluded_var.set(bool(state.get("excluded")))
@@ -863,16 +898,24 @@ class StudioGUI:
         if excluded:
             text += " " + (_("{count} excluida.", count=excluded) if excluded == 1 else _("{count} excluidas.", count=excluded))
         self.bar_style_label.configure(text=text)
-        same = effective_style(self.config) == self.preview_id()
+        same = effective_style(self.config) == self.preview_id() and (
+            self.sticky_mask is None or self.sticky_mask == self.config.get("mask_default"))
         current = self.current_style()["name"]
         if same:
             label = _("Reaplicar a todos")
         elif self.config.get("follow_theme"):
-            label = _("Usar «{name}» con tema {mode}", name=current,
+            label = _("Aplicar «{name}» con tema {mode}", name=current,
                       mode=_("claro") if windows_theme() == "light" else _("oscuro"))
         else:
-            label = _("Usar «{name}» en todos", name=current)
-        self.restyle_button.configure(text=label)
+            label = _("Aplicar «{name}» a todos", name=current)
+        self.restyle_button.configure(text="✦  " + label)
+        snapshots = list_snapshots()
+        if snapshots:
+            info = snapshot_info(snapshots[0])
+            when = str(info.get("time", ""))[11:16]
+            self.revert_button.configure(text="↶  " + _("Revertir ({what}, {time})", what=info.get("reason") or "—", time=when))
+        else:
+            self.revert_button.configure(text="↶  " + _("Revertir al estado anterior"))
 
     # ------------------------------------------------------------------ vista previa
     def gallery_specs(self, mode: str) -> list[tuple[str, dict]]:
@@ -930,8 +973,11 @@ class StudioGUI:
         app = self.current_app()
         if not app or method == self.current_override():
             return
+        self.sticky_mask = method
         self.config = set_mask_override(app["Name"], method)
+        self.config = update_config(preview_mask=method)
         self.write_log(_("Silueta de {app}: {mask}", app=app["Name"], mask=mask_label(method)) + (_(" (aplica para verla en la barra)") if self.pin_state.get(app['Id'], {}).get('links') else ""))
+        self.update_bar_style_label()
         self.request_preview()
 
     def request_preview(self) -> None:
@@ -1120,7 +1166,7 @@ class StudioGUI:
             columns = 6
             self.gallery_hint.configure(text=_("Elige la interpretación más legible"))
             self.gallery_action.configure(text=_("Importar símbolo…"))
-            self.gallery_desc.configure(text=_("Auto elige la silueta más legible a 32 px. Tu elección (o tu SVG/PNG) se guarda y la usa también el watcher."))
+            self.gallery_desc.configure(text=_("Auto elige la silueta más legible a 32 px. Tu elección se mantiene al pasar a otro icono, para ver cómo queda en todos; cada app la guarda al aplicarla. Un SVG/PNG importado es solo de su app."))
 
         for index, (value, title, image, selected, badge) in enumerate(items):
             self.gallery_card(0, index, value, title, image, selected, badge, command)
@@ -1596,6 +1642,8 @@ class StudioGUI:
             return
         style_id, override = self.preview_id(), self.current_override()
         stem = safe_stem(app["Name"]) + (f"--{safe_stem(override)}" if override else "")
+        self.remember_state(_("Aplicar a {app}", app=app["Name"]))
+        self.commit_override(app, override)
 
         def work():
             ico = data_root() / "applied" / style_id / f"{stem}.ico"
@@ -1620,6 +1668,7 @@ class StudioGUI:
             return
         style_id, override = self.preview_id(), self.current_override()
         stem = safe_stem(app["Name"]) + (f"--{safe_stem(override)}" if override else "")
+        self.commit_override(app, override)
         state = self.pin_state.get(app["Id"], {})
         was_pinned = bool(state.get("store_pin") or state.get("links"))
 
@@ -1661,6 +1710,7 @@ class StudioGUI:
             parent=self.root,
         ):
             return
+        self.remember_state(_("Restaurar {app}", app=app["Name"]))
 
         def work():
             for link in links:
@@ -1738,10 +1788,15 @@ class StudioGUI:
              if self.config.get("follow_theme") else
              _("El watcher usará «{name}» a partir de ahora y se aplicará a los anclajes no excluidos "
                "({count} reconocidos en el inventario, más los que no lo estén).", name=style["name"], count=pinned))
-            + "\n\n" + _("Se guarda una copia de cada acceso antes de cambiarlo. ¿Continuar?"),
+            + (("\n\n" + _("La silueta «{mask}» también se usará en todos.", mask=mask_label(self.sticky_mask) if self.sticky_mask else _("Auto")))
+               if self.sticky_mask is not None else "")
+            + "\n\n" + _("Si no te gusta, «Revertir» deja la barra como estaba. ¿Continuar?"),
             parent=self.root,
         ):
             return
+        self.remember_state(_("Aplicar a todos"))
+        if self.sticky_mask is not None:
+            self.config = set_mask_for_all(self.sticky_mask)
         if self.config.get("follow_theme"):
             mode = windows_theme()
             themes = dict(self.config.get("theme_styles", {}))
@@ -1759,7 +1814,7 @@ class StudioGUI:
             def progress(index, total, name):
                 self.events.put(("progress", _("Aplicando {style} · {index}/{total} · {name}", style=style["name"], index=index, total=total, name=name)))
 
-            return watcher.restyle_all(effective_style(read_config()), progress)
+            return watcher.restyle_all(effective_style(read_config()), progress, force=True)
 
         def done(result):
             errors = result["errors"]
@@ -1774,14 +1829,59 @@ class StudioGUI:
 
         self.run_job(work, done, action=True, label=_("Aplicando {style} a la barra…", style=style["name"]))
 
+    def remember_state(self, reason: str) -> None:
+        """Guarda cómo está la barra antes de un cambio, para «Revertir»."""
+        try:
+            take_snapshot(reason)
+        except Exception as exc:  # noqa: BLE001 - sin copia no se bloquea el cambio, pero se avisa
+            self.write_log(_("No se pudo guardar el estado para revertir: {error}", error=exc), "error")
+        self.update_actions()
+        self.update_bar_style_label()
+
+    def revert_last(self) -> None:
+        from tkinter import messagebox
+
+        snapshots = list_snapshots()
+        if self.action_busy or not snapshots:
+            return
+        info = snapshot_info(snapshots[0])
+        if not messagebox.askyesno(
+            _("Revertir al estado anterior"),
+            _("La barra volverá a como estaba antes de «{what}» ({time}): iconos, estilo y siluetas.\n\n¿Continuar?",
+              what=info.get("reason") or "—", time=str(info.get("time", "")).replace("T", " ")[:16]),
+            parent=self.root,
+        ):
+            return
+
+        def work():
+            import watcher
+
+            with watcher.restyle_lock():
+                return restore_snapshot(snapshots[0])
+
+        def done(result):
+            self.config = read_config()
+            self.write_log(_("Barra revertida a antes de «{what}»: {count} iconos", what=result["reason"], count=len(result["restored"])), "ok")
+            if result["missing"]:
+                self.write_log(_("Ya no están anclados (no se vuelven a anclar): {names}", names=", ".join(result["missing"])))
+            self.status_var.set(_("Barra revertida"))
+            try:
+                refresh_icon_cache()
+            except Exception:  # noqa: BLE001
+                pass
+            self.sync_theme_controls()
+            self.follow_var.set(bool(self.config.get("follow_theme")))
+            self.update_bar_style_label()
+            self.render_gallery()
+            self.refresh_pins()
+
+        self.run_job(work, done, action=True, label=_("Revirtiendo la barra…"))
+
     def scan_apps(self) -> None:
         output = data_root() / "scan"
 
         def work():
-            result = run_ps("inventory_installed_apps.ps1", "-OutRoot", str(output), timeout=300)
-            if result.returncode != 0:
-                raise RuntimeError(result.stderr.strip() or result.stdout.strip())
-            return load_apps()
+            return scan_inventory(output)
 
         def done(apps):
             self.set_apps(apps)
@@ -1859,23 +1959,8 @@ class StudioGUI:
         self.run_job(work, lambda _r: self.write_log(_("Watcher reiniciado"), "ok"), action=True, label=_("Reiniciando watcher…"))
 
     def _stop_watcher(self):
-        """Primero pide una parada limpia (quita el icono de la bandeja); si no responde, PowerShell."""
-        try:
-            status = json.loads((data_root() / "watcher" / "status.json").read_text(encoding="utf-8"))
-            pid = int(status.get("pid", 0))
-        except (OSError, ValueError):
-            pid = 0
-        if pid and process_alive(pid):
-            flag = data_root() / "watcher" / "stop.flag"
-            flag.write_text("stop", encoding="utf-8")
-            for _ in range(30):
-                time.sleep(0.2)
-                if not process_alive(pid):
-                    return "stopped"
-        result = run_ps("stop_studio_watcher.ps1", "-DataRoot", str(data_root()), "-LegacyRoot", str(legacy_root()), "-IncludeLegacy")
-        if result.returncode != 0:
-            raise RuntimeError(result.stderr.strip() or result.stdout.strip() or _("No se pudo detener el watcher"))
-        return result.stdout
+        """Parada limpia (quita el icono de la bandeja); si no responde, se cierra el proceso."""
+        return stop_watcher()
 
     def toggle_autostart(self) -> None:
         enabled = self.autostart_var.get()
@@ -1883,11 +1968,9 @@ class StudioGUI:
 
         def work():
             if enabled:
-                result = run_ps("install_studio_startup.ps1", "-AppExe", str(app_executable()), "-DataRoot", str(data_root()))
+                install_startup()
             else:
-                result = run_ps("disable_studio_startup.ps1", "-DataRoot", str(data_root()))
-            if result.returncode != 0:
-                raise RuntimeError(result.stderr.strip() or result.stdout.strip())
+                disable_startup()
 
         def failed(exc):
             self.autostart_var.set(not enabled)

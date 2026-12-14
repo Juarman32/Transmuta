@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -19,7 +20,7 @@ from paths import app_executable, app_script, data_root, ensure_data_dirs, resou
 from engine import generate_icon, list_styles, load_apps, patch_lnk, read_config
 import i18n
 
-VERSION = "0.5.5"
+VERSION = "0.6.0"
 
 
 def cli_command(*arguments: str) -> list[str]:
@@ -46,9 +47,42 @@ def self_test() -> dict:
         png = data_root() / "self-test" / style["id"] / "sample.png"
         results.append(generate_icon(app["Name"], app["OriginalPath"], style["id"], ico, png))
     report = {"version": VERSION, "styles": len(results), "results": results, "resource_root": str(resource_root()), "data_root": str(data_root())}
+    if sys.platform == "win32":
+        import winnative
+
+        report["native"] = winnative.self_test()  # [] = accesos, iconos y procesos funcionan sin PowerShell
+        report["native"] += apply_test(results[0]["ico"] if results else "")
     output = data_root() / "self-test" / "report.json"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
+
+
+def apply_test(icon: str) -> list[str]:
+    """Aplica un icono a un acceso de prueba (no anclado) con el mismo camino que la barra: copia de
+    seguridad, parche, comprobación. Devuelve los problemas encontrados."""
+    import shutil
+    import tempfile
+    import winnative
+    from engine import apply_icon, custom_icon
+
+    problems = []
+    with tempfile.TemporaryDirectory(prefix="transmuta-apply-") as folder:
+        link = Path(folder) / "Transmuta prueba.lnk"
+        backup = ""
+        try:
+            notepad = Path(os.environ.get("WINDIR", r"C:\Windows")) / "notepad.exe"
+            winnative.write_shortcut(link, notepad, "", icon=(str(notepad), 0), description="Prueba")
+            backup = apply_icon(link, Path(icon))
+            if custom_icon(link) is None or os.path.normcase(str(custom_icon(link))) != os.path.normcase(icon):
+                problems.append(f"aplicar: icono {custom_icon(link)}")
+            if not (Path(backup) / "original.lnk").is_file():
+                problems.append("aplicar: sin copia de seguridad")
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"aplicar: {exc}")
+        finally:
+            if backup:
+                shutil.rmtree(backup, ignore_errors=True)
+    return problems
 
 
 def set_process_app_id() -> None:
@@ -72,6 +106,8 @@ def main() -> None:
     parser.add_argument("--silent", action="store_true")
     parser.add_argument("--delete-data", action="store_true", help="Con --uninstall: borra también los ajustes")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--install-startup", action="store_true", help="Arranca el watcher al iniciar Windows")
+    parser.add_argument("--scan", action="store_true", help="Escanea las aplicaciones del equipo (inventario e iconos)")
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--watch", action="store_true")
     parser.add_argument("--watch-once", action="store_true")
@@ -102,6 +138,16 @@ def main() -> None:
             parser.error("--generate requiere --ico y --png")
         result = generate_icon(args.name, args.original, args.style, args.ico, args.png, args.mask)
         emit(json.dumps(result, ensure_ascii=False))
+        return
+    if args.install_startup:
+        from engine import install_startup
+        emit(f"STARTUP_INSTALL_OK={install_startup()}")
+        return
+    if args.scan:
+        from engine import scan_inventory
+        apps = scan_inventory(data_root() / "scan")
+        with_icon = sum(1 for app in apps if app.get("OriginalPath"))
+        emit(f"SCAN_OK apps={len(apps)} iconos={with_icon} juegos={sum(1 for app in apps if app.get('Kind') == 'game')}")
         return
     if args.self_test:
         emit(json.dumps(self_test(), ensure_ascii=False, indent=2))

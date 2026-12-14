@@ -96,9 +96,6 @@ CATALOG: dict[str, tuple[str, str]] = {
     "Importar…": ("Import…", "导入…"),
     "Elige la interpretación más legible": ("Pick the most legible version", "选择最清晰的版本"),
     "Importar símbolo…": ("Import symbol…", "导入符号…"),
-    "Auto elige la silueta más legible a 32 px. Tu elección (o tu SVG/PNG) se guarda y la usa también el watcher.":
-        ("Auto picks the silhouette that reads best at 32 px. Your choice (or your SVG/PNG) is saved and the watcher uses it too.",
-         "“自动”会选择在 32 像素下最清晰的剪影。你的选择（或你的 SVG/PNG）会被保存，监视器也会使用它。"),
     "Silueta: {method}": ("Silhouette: {method}", "剪影：{method}"),
     " (elegida)": (" (chosen)", "（已选择）"),
     " · legibilidad {score}": (" · legibility {score}", " · 清晰度 {score}"),
@@ -124,9 +121,6 @@ CATALOG: dict[str, tuple[str, str]] = {
     "Excluir del watcher": ("Exclude from watcher", "从监视器中排除"),
     "Exportar ICO / PNG…": ("Export ICO / PNG…", "导出 ICO / PNG…"),
     "Toda la barra": ("Whole taskbar", "整个任务栏"),
-    "Usar este estilo en todos": ("Use this style for all", "所有图标使用此样式"),
-    "Fija el estilo del watcher y lo aplica a todos los anclajes no excluidos.":
-        ("Sets the watcher's style and applies it to every pin that isn't excluded.", "设置监视器的样式，并将其应用到所有未排除的固定项。"),
     "Seguir el tema de Windows": ("Follow Windows theme", "跟随 Windows 主题"),
     "Con tema oscuro usa un estilo y con tema claro otro. El watcher cambia la barra solo cuando cambias el tema.":
         ("Uses one style with the dark theme and another with the light theme. The watcher updates the taskbar on its own when you switch themes.",
@@ -137,8 +131,6 @@ CATALOG: dict[str, tuple[str, str]] = {
     "{count} excluida.": ("{count} excluded.", "已排除 {count} 个。"),
     "{count} excluidas.": ("{count} excluded.", "已排除 {count} 个。"),
     "Reaplicar a todos": ("Reapply to all", "重新应用到全部"),
-    "Usar «{name}» con tema {mode}": ("Use “{name}” with {mode} theme", "在{mode}主题下使用“{name}”"),
-    "Usar «{name}» en todos": ("Use “{name}” for all", "全部使用“{name}”"),
     "Watcher": ("Watcher", "监视器"),
     "Iniciar": ("Start", "启动"),
     "Detener": ("Stop", "停止"),
@@ -284,8 +276,6 @@ CATALOG: dict[str, tuple[str, str]] = {
     "El watcher usará «{name}» a partir de ahora y se aplicará a los anclajes no excluidos ({count} reconocidos en el inventario, más los que no lo estén).":
         ("From now on the watcher will use “{name}”, and it will be applied to every pin that isn't excluded ({count} recognized in the inventory, plus any that aren't).",
          "从现在起监视器将使用“{name}”，并应用到所有未排除的固定项（清单中识别到 {count} 个，以及未识别的固定项）。"),
-    "Se guarda una copia de cada acceso antes de cambiarlo. ¿Continuar?":
-        ("A copy of each shortcut is kept before it's changed. Continue?", "更改前会保存每个快捷方式的副本。继续吗？"),
     "Aplicando {style} · {index}/{total} · {name}": ("Applying {style} · {index}/{total} · {name}", "正在应用 {style} · {index}/{total} · {name}"),
     "{style} aplicado a {applied}/{total} anclajes": ("{style} applied to {applied}/{total} pins", "{style} 已应用到 {applied}/{total} 个固定项"),
     "Barra actualizada": ("Taskbar updated", "任务栏已更新"),
@@ -517,4 +507,47 @@ CATALOG: dict[str, tuple[str, str]] = {
     "Creando acceso para {app}…": ("Creating shortcut for {app}…", "正在为 {app} 创建快捷方式…"),
     "Al abrir {app}, su ventana aparece en ese mismo botón, con el icono de Transmuta.":
         ("When you open {app}, its window appears on that same button, with the Transmuta icon.", "打开 {app} 时，其窗口会出现在同一个按钮上，并使用 Transmuta 图标。"),
+    # 0.6.0: «Aplicar a todos» destacado, Revertir y silueta que se mantiene
+    'No hay ningún cambio que revertir':
+        ("There's no change to revert", '没有可以撤销的更改'),
+    'Aplica el pack, la paleta y la silueta que estás viendo a todos los anclajes no excluidos (Ctrl+Mayús+Intro).':
+        ('Applies the pack, palette and silhouette you are viewing to every pin that is not excluded (Ctrl+Shift+Enter).', '将你正在查看的图标包、配色和轮廓应用到所有未排除的固定项（Ctrl+Shift+Enter）。'),
+    'Deshace el último cambio en la barra (aplicar, aplicar a todos o restaurar) (Ctrl+Z).':
+        ('Undoes the last change to the taskbar (apply, apply to all or restore) (Ctrl+Z).', '撤销任务栏上的上一次更改（应用、全部应用或还原）（Ctrl+Z）。'),
+    'Tema de Windows':
+        ('Windows theme', 'Windows 主题'),
+    'Aplicar a {app}':
+        ('Apply to {app}', '应用到 {app}'),
+    'Restaurar {app}':
+        ('Restore {app}', '还原 {app}'),
+    'Aplicar a todos':
+        ('Apply to all', '全部应用'),
+    'Aplicar «{name}» con tema {mode}':
+        ('Apply “{name}” with {mode} theme', '在{mode}主题下应用“{name}”'),
+    'Aplicar «{name}» a todos':
+        ('Apply “{name}” to all', '将“{name}”应用到全部'),
+    'Revertir al estado anterior':
+        ('Revert to previous state', '恢复到之前的状态'),
+    'La barra volverá a como estaba antes de «{what}» ({time}): iconos, estilo y siluetas.\n\n¿Continuar?':
+        ('The taskbar will go back to how it was before “{what}” ({time}): icons, style and silhouettes.\n\nContinue?', '任务栏将恢复到“{what}”（{time}）之前的状态：图标、样式和轮廓。\n\n是否继续？'),
+    'Barra revertida a antes de «{what}»: {count} iconos':
+        ('Taskbar reverted to before “{what}”: {count} icons', '任务栏已恢复到“{what}”之前：{count} 个图标'),
+    'Barra revertida':
+        ('Taskbar reverted', '任务栏已恢复'),
+    'Revirtiendo la barra…':
+        ('Reverting the taskbar…', '正在恢复任务栏…'),
+    'Aplicar este estilo a todos':
+        ('Apply this style to all', '将此样式应用到全部'),
+    'No se pudo guardar el estado para revertir: {error}':
+        ('Could not save the state for reverting: {error}', '无法保存用于恢复的状态：{error}'),
+    'Ya no están anclados (no se vuelven a anclar): {names}':
+        ('No longer pinned (they are not pinned again): {names}', '已不再固定（不会重新固定）：{names}'),
+    'Revertir ({what}, {time})':
+        ('Revert ({what}, {time})', '恢复（{what}，{time}）'),
+    'Si no te gusta, «Revertir» deja la barra como estaba. ¿Continuar?':
+        ("If you don't like it, “Revert” puts the taskbar back as it was. Continue?", '如果不满意，“恢复”可将任务栏还原。是否继续？'),
+    'Auto elige la silueta más legible a 32 px. Tu elección se mantiene al pasar a otro icono, para ver cómo queda en todos; cada app la guarda al aplicarla. Un SVG/PNG importado es solo de su app.':
+        ('Auto picks the most legible silhouette at 32 px. Your choice stays when you move to another icon, so you can see how it looks on all of them; each app saves it when you apply it. An imported SVG/PNG belongs to its app only.', '“自动”会选择在 32 像素下最清晰的轮廓。切换到其他图标时会保留你的选择，方便查看在所有图标上的效果；应用时每个应用都会保存它。导入的 SVG/PNG 仅属于对应的应用。'),
+    'La silueta «{mask}» también se usará en todos.':
+        ('The “{mask}” silhouette will also be used on all of them.', '“{mask}”轮廓也将用于全部图标。'),
 }

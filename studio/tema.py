@@ -39,6 +39,7 @@ FONTS = {
     "app": ("Segoe UI Semibold", 15),
     "mono": ("Cascadia Mono", 9),
     "accent": ("Segoe UI Semibold", 10),
+    "hero": ("Segoe UI Semibold", 11),
 }
 
 
@@ -124,6 +125,15 @@ def apply(root: tk.Misc, scale: float = 1.0) -> None:
               background=[("disabled", p["elevated"]), ("pressed", p["accent_hover"]), ("active", p["accent_hover"])],
               foreground=[("disabled", p["faint"])],
               bordercolor=[("disabled", p["elevated"])],
+              lightcolor=[("active", p["accent_hover"]), ("disabled", p["elevated"])],
+              darkcolor=[("active", p["accent_hover"]), ("disabled", p["elevated"])])
+    # Acción principal de toda la barra: más alta y con letra mayor que el resto
+    style.configure("Hero.TButton", background=p["accent"], foreground=p["on_accent"], bordercolor=p["accent"],
+                    lightcolor=p["accent"], darkcolor=p["accent"], font=FONTS["hero"], padding=(px(14), px(11)))
+    style.map("Hero.TButton",
+              background=[("disabled", p["elevated"]), ("pressed", p["accent_hover"]), ("active", p["accent_hover"])],
+              foreground=[("disabled", p["faint"])],
+              bordercolor=[("disabled", p["elevated"]), ("focus", p["on_accent"])],
               lightcolor=[("active", p["accent_hover"]), ("disabled", p["elevated"])],
               darkcolor=[("active", p["accent_hover"]), ("disabled", p["elevated"])])
     style.configure("Ghost.TButton", background=p["panel"], foreground=p["muted"], bordercolor=p["panel"],
