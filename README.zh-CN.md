@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/banner.zh-CN.svg" alt="Transmuta，任务栏图标炼金术：一个像墨迹一样变换形状的图标" width="100%">
+<img src="docs/img/banner.zh-CN.svg" alt="Transmuta，任务栏图标炼金术：名字的每个字母各用一种图标包，随后依次全部变成同一种图标包" width="100%">
 
 **把固定在 Windows 任务栏上的应用图标，统一成一套风格一致的图标包。**
 
@@ -68,18 +68,24 @@ Windows 任务栏上的图标五花八门，颜色、形状和风格互不相干
 
 ## 工作原理
 
+<img src="docs/img/tutorial.zh-CN.svg" alt="Transmuta 的工作方式：选择图标包，应用到整个任务栏，之后固定的应用由监视器自动转换" width="100%">
+
 ```
 应用剪影  +  图标包  +  变体  +  主题  =  最终图标
 ```
 
 1. **首次运行**时会查找已安装的应用并提取其图标（约需一分钟）。
 2. **在列表中选择一个应用。** 上方显示原始图标和结果，下方显示它在浅色和深色任务栏上的实际大小效果。
-3. **在各个标签页中选择图标包、变体和主题。** 只是查看不会改变任何东西：只有点击
-   **应用到任务栏**（当前应用）或 **全部使用……**（所有已固定应用）时，任务栏才会改变。
-4. **监视器**会持续关注固定项文件夹：当你固定新应用时，它会自动应用任务栏样式。
+3. **在各个标签页中选择图标包、变体和主题。** 只是查看不会改变任何东西；切换到其他应用时，
+   你的选择会保留，方便查看在所有应用上的效果。只有点击 **应用到任务栏**（当前应用）或
+   **将此样式应用到全部**（所有已固定应用）时，任务栏才会改变。
+4. **监视器**会持续关注固定项文件夹：当你固定新应用时，它会自动应用任务栏样式。它独立于窗口运行，
+   所以你可以关闭窗口。
+5. **不满意？** **恢复到之前的状态** 会撤销任务栏上的上一次更改（最多可回退 15 步）。
 
 如果自动生成的剪影不够清晰，**剪影** 标签页提供其他版本（无背景、浅色、深色、轮廓、字母图标……），
-也可以导入你自己的 SVG/PNG。你的选择会被保存，监视器也会使用它。
+也可以导入你自己的 SVG/PNG。与图标包一样，切换到其他应用时会保留所选剪影；应用时每个应用都会保存它，
+监视器也会使用它。
 
 ## 图标包
 
@@ -115,7 +121,8 @@ Windows 任务栏上的图标五花八门，颜色、形状和风格互不相干
 - **更新：** **检查更新** 按钮（右下角也有）。目前只是预留位置，见 [`studio/updates.py`](studio/updates.py)。
 
 **快捷键：** <kbd>Ctrl</kbd> <kbd>F</kbd> 搜索 · <kbd>Ctrl</kbd> <kbd>1</kbd>…<kbd>8</kbd>
-切换图标包 · <kbd>Ctrl</kbd> <kbd>Enter</kbd> 应用 · <kbd>Ctrl</kbd> <kbd>E</kbd>
+切换图标包 · <kbd>Ctrl</kbd> <kbd>Enter</kbd> 应用 · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd>
+全部应用 · <kbd>Ctrl</kbd> <kbd>Z</kbd> 恢复 · <kbd>Ctrl</kbd> <kbd>E</kbd>
 导出 ICO/PNG · <kbd>F5</kbd> 重新读取固定项。
 
 <details>
@@ -193,7 +200,7 @@ Transmuta/
 │   ├── palettes/           ← Omnia 和 Odysseus 主题
 │   ├── scripts/            ← PowerShell（应用清单）
 │   └── assets/
-├── tools/                  ← README 动画和展示图的生成脚本
+├── tools/                  ← README 横幅、教程和展示图的生成脚本
 └── docs/img/
 ```
 
@@ -209,7 +216,7 @@ Transmuta/
   Nothing 的点阵图标（点阵）以及 Windows 8/10 的 Metro 磁贴。没有任何图标包复制它们的图标：
   Transmuta 根据每个应用的剪影重新绘制。
 - **库：** [Pillow](https://python-pillow.org)、[NumPy](https://numpy.org)、[PyInstaller](https://pyinstaller.org) 和 [Inno Setup](https://jrsoftware.org/isinfo.php)。
-- README 中的横幅和展示图使用 DejaVu Sans 字体（Windows 上为 Segoe UI Symbol）中的符号，由 [`tools/`](tools) 生成。
+- README 中的横幅、教程和展示图使用 DejaVu Sans 字体（Windows 上为 Segoe UI）中的符号和字母，由 Transmuta 自身的引擎绘制，并由 [`tools/`](tools) 生成。
 
 ## 作者
 

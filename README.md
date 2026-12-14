@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/banner.svg" alt="Transmuta, alquimia para tu barra de tareas: un icono que cambia de forma como una mancha de tinta" width="100%">
+<img src="docs/img/banner.svg" alt="Transmuta, alquimia para tu barra de tareas: las letras de su nombre, cada una en un pack distinto, se transmutan todas al mismo pack, uno tras otro" width="100%">
 
 **Convierte los iconos anclados en tu barra de tareas de Windows en un pack coherente.**
 
@@ -79,6 +79,8 @@ Windows 10/11 de 64 bits.
 
 ## Cómo funciona
 
+<img src="docs/img/tutorial.svg" alt="Cómo funciona Transmuta: eliges un pack, lo aplicas a toda la barra y el watcher transmuta solo las apps que anclas después" width="100%">
+
 ```
 Silueta de la app  +  Pack  +  Variante  +  Tema  =  icono final
 ```
@@ -87,15 +89,20 @@ Silueta de la app  +  Pack  +  Variante  +  Tema  =  icono final
    (tarda un minuto).
 2. **Elige una app** de la lista. Arriba ves el original y el resultado, y abajo
    cómo queda en una barra clara y en una oscura, a tamaño real.
-3. **Elige pack, variante y tema** en las pestañas. Mirar no cambia nada: la
-   barra solo cambia cuando pulsas **Aplicar a la barra** (esa app) o **Usar …
-   en todos** (todas las ancladas).
+3. **Elige pack, variante y tema** en las pestañas. Mirar no cambia nada, y lo
+   que eliges se mantiene al pasar a otra app, para ver cómo queda en todas.
+   La barra solo cambia cuando pulsas **Aplicar a la barra** (esa app) o
+   **Aplicar este estilo a todos** (todas las ancladas).
 4. **El watcher** se queda vigilando la carpeta de anclajes: cuando anclas una
-   app nueva, le aplica el estilo de la barra sin que hagas nada.
+   app nueva, le aplica el estilo de la barra sin que hagas nada. Funciona
+   aparte de la ventana, así que puedes cerrarla.
+5. **¿No te convence?** **Revertir al estado anterior** deshace el último
+   cambio en la barra (hasta 15 pasos atrás).
 
 Si la silueta automática no se lee bien, la pestaña **Silueta** ofrece otras
 interpretaciones (sin fondo, claro, oscuro, contorno, monograma…) o importar tu
-propio SVG/PNG. La elección se guarda y la usa también el watcher.
+propio SVG/PNG. Como el pack, la silueta elegida se mantiene al pasar a otra
+app; cada app la guarda al aplicarla y la usa también el watcher.
 
 ## Packs de iconos
 
@@ -139,7 +146,8 @@ reúne los ajustes:
   [`studio/updates.py`](studio/updates.py).
 
 **Atajos:** <kbd>Ctrl</kbd> <kbd>F</kbd> buscar · <kbd>Ctrl</kbd> <kbd>1</kbd>…<kbd>8</kbd>
-cambiar de pack · <kbd>Ctrl</kbd> <kbd>Intro</kbd> aplicar · <kbd>Ctrl</kbd> <kbd>E</kbd>
+cambiar de pack · <kbd>Ctrl</kbd> <kbd>Intro</kbd> aplicar · <kbd>Ctrl</kbd> <kbd>Mayús</kbd> <kbd>Intro</kbd>
+aplicar a todos · <kbd>Ctrl</kbd> <kbd>Z</kbd> revertir · <kbd>Ctrl</kbd> <kbd>E</kbd>
 exportar ICO/PNG · <kbd>F5</kbd> releer anclajes.
 
 <details>
@@ -219,7 +227,7 @@ Transmuta/
 │   ├── palettes/           ← Temas de Omnia y Odysseus
 │   ├── scripts/            ← PowerShell (inventario de apps)
 │   └── assets/
-├── tools/                  ← Generadores de la animación y del muestrario del README
+├── tools/                  ← Generadores del banner, el tutorial y el muestrario del README
 └── docs/img/
 ```
 
@@ -241,8 +249,9 @@ Transmuta/
   silueta de cada app.
 - **Bibliotecas:** [Pillow](https://python-pillow.org), [NumPy](https://numpy.org),
   [PyInstaller](https://pyinstaller.org) e [Inno Setup](https://jrsoftware.org/isinfo.php).
-- El banner y el muestrario del README usan símbolos de la fuente DejaVu Sans
-  (o Segoe UI Symbol en Windows) y se generan con [`tools/`](tools).
+- El banner, el tutorial y el muestrario del README usan símbolos y letras de la
+  fuente DejaVu Sans (o Segoe UI en Windows), los dibuja el propio motor de
+  Transmuta y se generan con [`tools/`](tools).
 
 ## Autoría
 

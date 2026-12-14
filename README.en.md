@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/banner.en.svg" alt="Transmuta, alchemy for your taskbar: an icon that changes shape like an inkblot" width="100%">
+<img src="docs/img/banner.en.svg" alt="Transmuta, alchemy for your taskbar: the letters of its name, each in a different pack, all transmute into the same pack, one after another" width="100%">
 
 **Turns the apps pinned to your Windows taskbar into one consistent icon pack.**
 
@@ -80,6 +80,8 @@ Windows 10/11.
 
 ## How it works
 
+<img src="docs/img/tutorial.en.svg" alt="How Transmuta works: pick a pack, apply it to the whole taskbar and the watcher transmutes the apps you pin later on its own" width="100%">
+
 ```
 App silhouette  +  Pack  +  Variant  +  Theme  =  final icon
 ```
@@ -88,15 +90,21 @@ App silhouette  +  Pack  +  Variant  +  Theme  =  final icon
    (takes about a minute).
 2. **Pick an app** from the list. At the top you see the original and the
    result, and below, how it looks on a light and a dark taskbar at real size.
-3. **Pick a pack, variant and theme** in the tabs. Looking changes nothing: the
-   taskbar only changes when you click **Apply to taskbar** (that app) or
-   **Use … for all** (every pinned app).
+3. **Pick a pack, variant and theme** in the tabs. Looking changes nothing, and
+   your choice stays when you move to another app, so you can see how it looks
+   on all of them. The taskbar only changes when you click **Apply to taskbar**
+   (that app) or **Apply this style to all** (every pinned app).
 4. **The watcher** keeps an eye on the pinned folder: when you pin a new app,
-   it applies the taskbar style without you doing anything.
+   it applies the taskbar style without you doing anything. It runs separately
+   from the window, so you can close it.
+5. **Not convinced?** **Revert to previous state** undoes the last change to
+   the taskbar (up to 15 steps back).
 
 If the automatic silhouette doesn't read well, the **Silhouette** tab offers
 other versions (no background, light, dark, outline, monogram…) or lets you
-import your own SVG/PNG. Your choice is saved and the watcher uses it too.
+import your own SVG/PNG. Like the pack, the chosen silhouette stays when you
+move to another app; each app saves it when you apply it, and the watcher uses
+it too.
 
 ## Icon packs
 
@@ -140,7 +148,8 @@ settings:
   corner). For now it's a placeholder: see [`studio/updates.py`](studio/updates.py).
 
 **Shortcuts:** <kbd>Ctrl</kbd> <kbd>F</kbd> search · <kbd>Ctrl</kbd> <kbd>1</kbd>…<kbd>8</kbd>
-switch pack · <kbd>Ctrl</kbd> <kbd>Enter</kbd> apply · <kbd>Ctrl</kbd> <kbd>E</kbd>
+switch pack · <kbd>Ctrl</kbd> <kbd>Enter</kbd> apply · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd>
+apply to all · <kbd>Ctrl</kbd> <kbd>Z</kbd> revert · <kbd>Ctrl</kbd> <kbd>E</kbd>
 export ICO/PNG · <kbd>F5</kbd> reload pins.
 
 <details>
@@ -220,7 +229,7 @@ Transmuta/
 │   ├── palettes/           ← Omnia and Odysseus themes
 │   ├── scripts/            ← PowerShell (app inventory)
 │   └── assets/
-├── tools/                  ← Generators for the README animation and showcase
+├── tools/                  ← Generators for the README banner, tutorial and showcase
 └── docs/img/
 ```
 
@@ -241,8 +250,9 @@ Transmuta/
   copies their icons: Transmuta draws them from each app's silhouette.
 - **Libraries:** [Pillow](https://python-pillow.org), [NumPy](https://numpy.org),
   [PyInstaller](https://pyinstaller.org) and [Inno Setup](https://jrsoftware.org/isinfo.php).
-- The README banner and showcase use symbols from the DejaVu Sans font (or
-  Segoe UI Symbol on Windows) and are generated with [`tools/`](tools).
+- The README banner, tutorial and showcase use symbols and letters from the
+  DejaVu Sans font (or Segoe UI on Windows), are drawn by Transmuta's own
+  engine and are generated with [`tools/`](tools).
 
 ## Authorship
 
